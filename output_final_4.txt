@@ -1,0 +1,17 @@
+﻿Loading data from: C:\Users\anilk\bizchainconnect\data\features\Time series features_ml.csv
+Dataset shape: (24159, 18)
+[0]	eval-rmse:0.28031
+[100]	eval-rmse:0.21429
+[200]	eval-rmse:0.19836
+[300]	eval-rmse:0.20106
+[400]	eval-rmse:0.20830
+[418]	eval-rmse:0.20980
+
+===== XGBoost Demand Forecasting Metrics (FINAL) =====
+MAE                : 2.52
+RMSE               : 3.31
+wMAPE              : 17.81%
+Forecast Accuracy  : 82.19%
+=====================================================
+
+Saved model to: C:\Users\anilk\bizchainconnect\models\xgb_model.joblib

@@ -1,0 +1,16 @@
+﻿Loading data from: C:\Users\anilk\bizchainconnect\data\features\Time series features_ml.csv
+Dataset shape: (21691, 25)
+Training model with seed 42...
+Training model with seed 101...
+Training model with seed 202...
+Training model with seed 303...
+Training model with seed 404...
+
+===== XGBoost Demand Forecasting Metrics (FINAL ENSEMBLE) =====
+MAE                : 2.48
+RMSE               : 3.17
+wMAPE              : 13.69%
+Forecast Accuracy  : 86.31%
+==============================================================
+
+Saved model to: C:\Users\anilk\bizchainconnect\models\xgb_model.joblib
