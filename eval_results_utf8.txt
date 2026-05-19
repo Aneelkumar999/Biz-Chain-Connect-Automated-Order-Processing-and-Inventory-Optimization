@@ -1,9 +1,0 @@
-﻿Starting detailed RL Policy Evaluation...
-Loading model from models\dqn_model.pt
-
-===== Custom Metric Evaluation =====
-Episodes: 20
-Inventory Turnover      : 3.96
-Stockouts (per month)   : 3.18
-Holding Cost ($/month)  : 557.98
-====================================

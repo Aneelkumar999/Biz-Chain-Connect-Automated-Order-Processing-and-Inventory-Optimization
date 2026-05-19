@@ -1,8 +1,0 @@
-﻿Starting System Integration Verification...
-
-[OK] API Root is reachable.
-[OK] Inventory Endpoint works for SKU_000. Available: 1822
-[OK] Forecast Endpoint works for SKU_000. Demand: 21.0, Reorder Point: 462.0
-[OK] Dashboard is reachable.
-
-Verification Complete.
