@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bizchain-connect
+  labels:
+    app: bizchain
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bizchain
+  template:
+    metadata:
+      labels:
+        app: bizchain
+    spec:
+      containers:
+      - name: bizchain-app
+        image: bizchain-connect:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - secretRef:
+            name: bizchain-secrets

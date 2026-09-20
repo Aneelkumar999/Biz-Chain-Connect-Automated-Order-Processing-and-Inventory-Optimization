@@ -1,9 +1,10 @@
-node_modules/
 venv/
 .venv/
 __pycache__/
 *.pyc
 .env
+.pytest_cache/
+node_modules/
 dist/
 build/
 .vscode/
