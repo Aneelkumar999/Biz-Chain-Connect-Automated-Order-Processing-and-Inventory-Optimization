@@ -55,40 +55,68 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     df["online_ratio"] = df["qty_online"] / (df["qty"].replace(0, 1))
     df.loc[df["qty"] == 0, "online_ratio"] = 0.0
 
+    grouped_qty = df.groupby("sku")["qty"]
+
     for lag in (1, 2, 3, 4, 5, 6, 7, 14, 21, 28):
-        df[f"lag_{lag}"] = df.groupby("sku")["qty"].shift(lag)
+        df[f"lag_{lag}"] = grouped_qty.shift(lag)
 
+    # Compute rolling statistics and EMAs strictly within each SKU using past-only (shift(1)) values.
     for window in (3, 7, 14, 28):
-        df[f"roll_{window}_mean"] = df.groupby("sku")["qty"].shift(1).rolling(window).mean()
-        df[f"roll_{window}_std"] = df.groupby("sku")["qty"].shift(1).rolling(window).std()
+        df[f"roll_{window}_mean"] = grouped_qty.transform(
+            lambda s, w=window: s.shift(1).rolling(w).mean()
+        )
+        df[f"roll_{window}_std"] = grouped_qty.transform(
+            lambda s, w=window: s.shift(1).rolling(w).std()
+        )
 
-    df["roll_7_max"] = df.groupby("sku")["qty"].shift(1).rolling(7).max()
-    df["roll_7_min"] = df.groupby("sku")["qty"].shift(1).rolling(7).min()
+    df["roll_7_max"] = grouped_qty.transform(lambda s: s.shift(1).rolling(7).max())
+    df["roll_7_min"] = grouped_qty.transform(lambda s: s.shift(1).rolling(7).min())
 
     for span in (7, 14, 28):
-        df[f"ema_{span}"] = df.groupby("sku")["qty"].shift(1).ewm(span=span, adjust=False).mean()
+        df[f"ema_{span}"] = grouped_qty.transform(
+            lambda s, sp=span: s.shift(1).ewm(span=sp, adjust=False).mean()
+        )
 
-    df["revenue_lag_1"] = df.groupby("sku")["revenue"].shift(1)
-    df["revenue_roll_7_std"] = df.groupby("sku")["revenue"].shift(1).rolling(7).std()
+    grouped_rev = df.groupby("sku")["revenue"]
+    df["revenue_lag_1"] = grouped_rev.shift(1)
+    df["revenue_roll_7_std"] = grouped_rev.transform(lambda s: s.shift(1).rolling(7).std())
 
-    df["price_roll_7"] = df.groupby("sku")["avg_unit_price"].rolling(7).mean().reset_index(0, drop=True)
-    df["price_ratio"] = df["avg_unit_price"] / (df["price_roll_7"] + 1e-6)
-    df["price_change_7"] = df["avg_unit_price"] - df["price_roll_7"]
+    # Use lagged unit price and lagged 7-day rolling price to prevent same-day leakage.
+    grouped_price = df.groupby("sku")["avg_unit_price"]
+    avg_unit_price_lag_1 = grouped_price.shift(1)
+    df["price_roll_7"] = grouped_price.transform(lambda s: s.shift(1).rolling(7).mean())
+    df["price_ratio"] = np.where(
+        df["price_roll_7"] > 0,
+        avg_unit_price_lag_1 / (df["price_roll_7"] + 1e-6),
+        0.0,
+    )
+    df["price_change_7"] = avg_unit_price_lag_1 - df["price_roll_7"]
 
     df["vol_ratio"] = df["roll_3_std"] / (df["roll_14_std"] + 1e-6)
 
     df["month_sin"] = np.sin(2 * np.pi * df["month"] / 12)
     df["month_cos"] = np.cos(2 * np.pi * df["month"] / 12)
+    df["dow_sin"] = np.sin(2 * np.pi * df["dow"] / 7)
+    df["dow_cos"] = np.cos(2 * np.pi * df["dow"] / 7)
     df["week_sin"] = np.sin(2 * np.pi * df["week_of_year"] / 53)
     df["week_cos"] = np.cos(2 * np.pi * df["week_of_year"] / 53)
 
     df["trend_ratio_7_28"] = df["roll_7_mean"] / (df["roll_28_mean"] + 1e-6)
     df["diff_7_14"] = df["roll_7_mean"] - df["roll_14_mean"]
-    df["diff_1"] = df.groupby("sku")["qty"].shift(1) - df.groupby("sku")["qty"].shift(2)
+    df["diff_1"] = grouped_qty.shift(1) - grouped_qty.shift(2)
 
-    df[TARGET_COLUMN] = df.groupby("sku")["qty"].shift(-7)
+    # Target: 7-day future average daily demand (units/day) over [t+1, ..., t+7] within each SKU.
+    df[TARGET_COLUMN] = grouped_qty.transform(
+        lambda s: sum(s.shift(-k) for k in range(1, 8)) / 7.0
+    )
 
     return df
+
+
+def build_sku_mapping(skus) -> dict[str, int]:
+    """Build a deterministic alphabetical SKU-to-integer mapping for all SKUs."""
+    unique_skus = sorted(pd.Series(skus).dropna().astype(str).unique())
+    return {sku: idx for idx, sku in enumerate(unique_skus)}
 
 
 def add_sku_encoding(df: pd.DataFrame, sku_ids: dict[str, int]) -> pd.DataFrame:

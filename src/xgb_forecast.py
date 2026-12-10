@@ -1,59 +1,87 @@
+"""Production XGBoost demand forecasting loader and cached predictor."""
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import joblib
 import numpy as np
 import xgboost as xgb
-import joblib
-from pathlib import Path
-from functools import lru_cache
 
-# Path to the model file
+from src.feature_engineering import MODEL_FEATURES
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_FILE = BASE_DIR / "models" / "xgb_model.joblib"
+MODEL_V2_FILE = BASE_DIR / "models" / "xgb_model_v2.joblib"
+METADATA_V2_FILE = BASE_DIR / "models" / "xgb_metadata_v2.json"
+LEGACY_MODEL_FILE = BASE_DIR / "models" / "xgb_model.joblib"
 
 _MODELS = None
+_MODEL_INFO: dict = {}
 
-def load_models():
-    global _MODELS
-    if _MODELS is None:
-        if not MODEL_FILE.exists():
-            raise FileNotFoundError(f"Model file not found: {MODEL_FILE}")
-        
-        loaded = joblib.load(MODEL_FILE)
-        
-        # Handle both legacy single model and new ensemble list
+
+def load_models(model_path: Path | None = None):
+    """Load the versioned v2 XGBoost ensemble (falling back to legacy if needed)."""
+    global _MODELS, _MODEL_INFO
+    if _MODELS is None or model_path is not None:
+        target = model_path or (MODEL_V2_FILE if MODEL_V2_FILE.exists() else LEGACY_MODEL_FILE)
+        if not target.exists():
+            raise FileNotFoundError(f"Model file not found: {target}")
+
+        loaded = joblib.load(target)
         if isinstance(loaded, dict):
-             _MODELS = loaded["model"]
+            models = loaded["model"]
+            _MODEL_INFO = {
+                "features": loaded.get("features", MODEL_FEATURES),
+                "sku_ids": loaded.get("sku_ids", {}),
+                "target_transform": loaded.get("target_transform", "log1p"),
+                "objective": loaded.get("objective", "reg:squarederror"),
+                "model_version": loaded.get("model_version", "legacy"),
+            }
         else:
-             _MODELS = loaded
-             
-        # Normalize to list if it's a single booster
-        if not isinstance(_MODELS, list):
-            _MODELS = [_MODELS]
-            
+            models = loaded
+            _MODEL_INFO = {
+                "features": MODEL_FEATURES,
+                "sku_ids": {},
+                "target_transform": "log1p",
+                "objective": "reg:squarederror",
+                "model_version": "legacy",
+            }
+
+        if not isinstance(models, list):
+            models = [models]
+        _MODELS = models
+
     return _MODELS
 
+
+def get_model_metadata() -> dict:
+    """Return metadata for the currently loaded forecasting model."""
+    if METADATA_V2_FILE.exists():
+        with open(METADATA_V2_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    load_models()
+    return dict(_MODEL_INFO)
+
+
 @lru_cache(maxsize=10000)
-def cached_predict_demand(features_tuple):
-    """
-    Predict demand using the ensemble XGBoost model.
-    features_tuple: A tuple of 27 features (must match training order).
-    """
+def cached_predict_demand(features_tuple: tuple[float, ...]) -> float:
+    """Predict daily average demand (units/day) for a 27-feature tuple."""
     models = load_models()
-    
-    # Convert input tuple to 2D numpy array (1, N_features)
+    expected_features = _MODEL_INFO.get("features", MODEL_FEATURES)
+    if len(features_tuple) != len(expected_features):
+        raise ValueError(
+            f"Expected {len(expected_features)} features ({expected_features}), "
+            f"got {len(features_tuple)}"
+        )
+
     input_features = np.array(features_tuple, dtype=np.float32).reshape(1, -1)
-    
-    # Create DMatrix
-    dmat = xgb.DMatrix(input_features)
-    
-    # Ensemble Prediction
-    preds_log = []
-    for model in models:
-        # Each model predicts log(1+x)
-        preds_log.append(model.predict(dmat)[0])
-        
-    # Average the log-predictions
-    avg_log_pred = np.mean(preds_log)
-    
-    # Inverse transform and round
-    final_pred = np.rint(np.expm1(avg_log_pred))
-    
-    return max(0.0, float(final_pred))
+    dmat = xgb.DMatrix(input_features, feature_names=expected_features)
+
+    raw_pred = float(np.mean([m.predict(dmat)[0] for m in models]))
+    if _MODEL_INFO.get("target_transform", "log1p") == "log1p":
+        pred = float(np.expm1(raw_pred))
+    else:
+        pred = raw_pred
+
+    return max(0.0, pred)
