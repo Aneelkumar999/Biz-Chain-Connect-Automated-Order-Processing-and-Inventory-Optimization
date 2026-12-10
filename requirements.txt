@@ -15,6 +15,7 @@ xgboost==1.7.6
 
 # Reinforcement Learning (PyTorch)
 torch==2.0.1
+gymnasium==1.4.0
 
 # Frontend (Streamlit)
 streamlit==1.26.0
