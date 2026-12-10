@@ -2,7 +2,7 @@ import pandas as pd
 from pathlib import Path
 
 CUR_FILE = Path(__file__).resolve()
-PROJECT_ROOT = next(p for p in CUR_FILE.parents if p.name == "bizchainconnect")
+PROJECT_ROOT = CUR_FILE.parent.parent
 DATA_PATH = PROJECT_ROOT / "data" / "features" / "Time series features_ml.csv"
 
 def load_sku_map():

@@ -8,7 +8,7 @@ from sklearn.metrics import r2_score
 from sklearn.model_selection import train_test_split
 
 CUR_FILE = Path(__file__).resolve()
-PROJECT_ROOT = next(p for p in CUR_FILE.parents if p.name == "bizchainconnect")
+PROJECT_ROOT = CUR_FILE.parent.parent
 
 IN = PROJECT_ROOT / "data" / "features" / "Time series features_ml.csv"
 OUT = PROJECT_ROOT / "models"

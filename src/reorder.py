@@ -1,79 +1,55 @@
+# src/reorder.py  -- reorder recommendation for a single SKU
+from src.db import inventory_rows_by_sku
+from src.inventory_service import (
+    forecast_for_features,
+    latest_feature_rows,
+    lead_times,
+    reorder_decision,
+)
 
-# src/reorder.py  -- fixed clean version
-import pandas as pd
-from pathlib import Path
-from sqlalchemy import create_engine
-import joblib
-import xgboost as xgb
-import numpy as np
 
-# SQLite DB path
-DB_FILE = Path('data/bizchain.db')
-DB_URL = f"sqlite:///{DB_FILE.as_posix()}"
-engine = create_engine(DB_URL, echo=False)
+def compute_reorder(sku: str, policy: str = "DQN"):
+    """Return the reorder recommendation for ``sku`` using DQN (Option B) or RULE (Option A)."""
+    rows = latest_feature_rows()
+    match = rows[rows["sku"] == sku]
+    if match.empty:
+        return {"error": "SKU not found", "sku": sku}
 
-from pathlib import Path
-
-CUR_FILE = Path(__file__).resolve()
-PROJECT_ROOT = next(p for p in CUR_FILE.parents if p.name == "bizchainconnect")
-
-MODEL_PATH = PROJECT_ROOT / "models" / "xgb_model.joblib"
-xgb_obj = joblib.load(MODEL_PATH)
-xgb_model = xgb_obj['model']
-features = xgb_obj['features']
-
-def compute_reorder(sku: str, safety_days=7, lead_days=7):
-    # Inventory
-    inv = pd.read_sql(
-        'SELECT date, on_hand FROM inventory WHERE sku = ? ORDER BY date DESC LIMIT 1',
-        con=engine, params=(sku,)
-    )
-    if inv.empty:
+    inv = inventory_rows_by_sku().get(sku)
+    if inv is None:
         return {"error": "SKU not found in inventory", "sku": sku}
 
-    on_hand = int(inv.iloc[0]['on_hand'])
+    forecast = float(forecast_for_features(match)[0])
+    lead_time = lead_times().get(sku, 7)
+    on_hand = int(inv["on_hand"])
+    reserved = int(inv["reserved"])
+    available = max(0, on_hand - reserved)
 
-    # Sales
-    sales = pd.read_sql(
-        'SELECT date, qty FROM sales WHERE sku = ? ORDER BY date',
-        con=engine, params=(sku,)
-    )
-    sales['date'] = pd.to_datetime(sales['date'])
-    sales = sales.set_index('date').resample('D').sum().fillna(0).reset_index()
-
-    # Feature engineering
-    sales['lag_1'] = sales['qty'].shift(1).fillna(0)
-    sales['lag_7'] = sales['qty'].shift(7).fillna(0)
-    sales['roll_7_mean'] = sales['qty'].rolling(7, min_periods=1).mean()
-    sales['roll_14_mean'] = sales['qty'].rolling(14, min_periods=1).mean()
-    sales['dow'] = sales['date'].dt.weekday
-
-    last = sales.iloc[-1]
-    feat_vector = [last[c] for c in features]
-
-    # Predict demand
-    d = xgb.DMatrix(np.array([feat_vector]), feature_names=None)
-    pred = float(xgb_model.predict(d)[0])
-
-    # Baseline demand stats
-    avg_daily = float(sales['qty'].tail(30).mean())
-
-    # Simple reorder logic
-    action = np.argmax(q_table[current_inventory, predicted_demand])
-    order_qty = action * 10
-    print("RL decided order quantity:", order_qty)
-
+    decision = reorder_decision(available, forecast, lead_time, sku=sku, policy=policy)
 
     return {
         "sku": sku,
         "on_hand": on_hand,
-        "forecast_next_7_days": pred,
-        "avg_daily_sales": avg_daily,
-        "safety_stock": safety_stock,
-        "suggested_order_quantity": suggested_qty
+        "reserved": reserved,
+        "available_inventory": available,
+        "forecast_next_7_days": round(forecast, 2),
+        "forecasted_demand": round(forecast, 2),
+        "avg_daily_sales": round(forecast, 2),
+        "lead_time_days": lead_time,
+        "reorder_point": decision["reorder_point"],
+        "suggested_order_quantity": decision["suggested_order_qty"],
+        "suggested_order_qty": decision["suggested_order_qty"],
+        "action": decision["action"],
+        "stock_status": decision["stock_status"],
+        "days_of_supply": decision["days_of_supply"],
+        "policy": decision.get("policy", policy),
+        "dqn_action": decision.get("dqn_action"),
+        "q_values": decision.get("q_values"),
+        "recommendation_reason": decision.get("recommendation_reason"),
     }
 
+
 if __name__ == "__main__":
-    df = pd.read_sql("SELECT sku FROM product_master LIMIT 5", con=engine)
-    for s in df['sku'].tolist():
-        print(compute_reorder(s))
+    print("Testing with Option B (DQN):")
+    for sku in sorted(latest_feature_rows()["sku"].unique())[:3]:
+        print(compute_reorder(sku, policy="DQN"))

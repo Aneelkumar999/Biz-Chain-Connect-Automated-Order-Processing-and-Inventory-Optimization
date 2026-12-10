@@ -3,9 +3,53 @@ from pathlib import Path
 from sqlalchemy import create_engine, text
 import pandas as pd
 
-DB_FILE = Path('data/bizchain.db')
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DB_FILE = PROJECT_ROOT / "data" / "bizchain.db"
 DB_FILE.parent.mkdir(parents=True, exist_ok=True)  # ensure /data exists
 DB_URL = f"sqlite:///{DB_FILE.as_posix()}"
+
+engine = create_engine(DB_URL, echo=False)
+
+
+def inventory_rows_by_sku() -> dict:
+    """Latest inventory snapshot per SKU."""
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT sku, on_hand, reserved, date FROM ("
+                "  SELECT sku, on_hand, reserved, date,"
+                "         ROW_NUMBER() OVER (PARTITION BY sku ORDER BY date DESC, id DESC) AS rn"
+                "  FROM inventory"
+                ") WHERE rn = 1"
+            )
+        ).fetchall()
+    return {
+        r[0]: {"on_hand": int(r[1] or 0), "reserved": int(r[2] or 0), "snapshot_date": r[3]}
+        for r in rows
+    }
+
+
+def seed_inventory_from_csv(csv_path: Path | None = None) -> int:
+    """Load the warehouse snapshot into the inventory table.
+
+    The table is append-only here: existing rows are left untouched so live
+    order intake is never overwritten by a reload.
+    """
+    csv_path = csv_path or (PROJECT_ROOT / "data" / "inventory.csv")
+    if not csv_path.exists():
+        return 0
+
+    with engine.begin() as conn:
+        existing = conn.execute(text("SELECT COUNT(*) FROM inventory")).scalar() or 0
+    if existing:
+        return 0
+
+    df = pd.read_csv(csv_path)
+    df.to_sql("inventory", engine, if_exists="append", index=False)
+    with engine.begin() as conn:
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_inventory_sku_date ON inventory (sku, date)"))
+    return len(df)
+
 
 def init_db_and_load():
     engine = create_engine(DB_URL, echo=False)

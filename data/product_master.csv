@@ -1,81 +1,54 @@
 sku,category,lead_time_days,supplier_id,product_name
-SKU_000,A,2,S6,Wireless Noise-Canceling Headphones
-SKU_001,C,5,S2,Smart Fitness Watch
-SKU_002,B,13,S1,4K Ultra HD Monitor
-SKU_003,A,11,S4,Mechanical Gaming Keyboard
-SKU_004,A,2,S1,Ergonomic Office Chair
-SKU_005,B,5,S5,Stainless Steel Water Bottle
-SKU_006,A,10,S2,Yoga Mat
-SKU_007,D,5,S4,Bluetooth Speaker
-SKU_008,C,14,S1,Portable Charger 20000mAh
-SKU_009,B,13,S4,LED Desk Lamp
-SKU_010,C,6,S2,Standing Desk Converter
-SKU_011,B,14,S3,Memory Foam Pillow
-SKU_012,A,3,S4,Ceramic Coffee Mug Set
-SKU_013,A,7,S3,Electric Toothbrush
-SKU_014,C,14,S1,Robot Vacuum Cleaner
-SKU_015,D,10,S1,Air Purifier
-SKU_016,D,3,S5,Digital Air Fryer
-SKU_017,C,12,S5,Smart Thermostat
-SKU_018,C,11,S2,Video Doorbell
-SKU_019,A,2,S6,Security Camera System
-SKU_020,B,14,S3,Mesh Wi-Fi System
-SKU_021,A,5,S1,External SSD 1TB
-SKU_022,D,6,S4,Laptop Stand
-SKU_023,C,4,S3,Webcam 1080p
-SKU_024,C,5,S6,USB-C Hub
-SKU_025,C,13,S6,Wireless Mouse
-SKU_026,A,11,S6,Gaming Mouse Pad
-SKU_027,B,10,S6,Blue Light Glasses
-SKU_028,B,4,S4,Travel Backpack
-SKU_029,D,6,S6,Carry-On Luggage
-SKU_030,B,12,S3,Camping Tent
-SKU_031,A,5,S1,Sleeping Bag
-SKU_032,C,8,S3,Portable Camping Stove
-SKU_033,A,5,S5,Led Flashlight
-SKU_034,C,5,S6,Multitool Pocket Knife
-SKU_035,D,8,S6,First Aid Kit
-SKU_036,D,4,S3,Resistance Bands Set
-SKU_037,B,5,S6,Dumbbell Set
-SKU_038,C,13,S5,Kettlebell
-SKU_039,D,11,S4,Foam Roller
-SKU_040,C,5,S2,Protein Powder Vanilla
-SKU_041,D,3,S1,Vitamin C Serum
-SKU_042,A,4,S6,Facial Moisturizer
-SKU_043,B,14,S6,Sunscreen SPF 50
-SKU_044,D,11,S1,Shampoo & Conditioner Set
-SKU_045,D,8,S5,Body Wash
-SKU_046,D,10,S3,Essential Oil Diffuser
-SKU_047,A,12,S6,Scented Candles
-SKU_048,A,12,S5,Throw Blanket
-SKU_049,C,14,S6,Area Rug
-SKU_050,C,3,S3,Blackout Curtains
-SKU_051,D,4,S4,Bed Sheets Queen
-SKU_052,A,13,S6,Duvet Cover Set
-SKU_053,C,10,S2,Bath Towel Set
-SKU_054,A,12,S3,Kitchen Knife Set
-SKU_055,B,4,S3,Non-Stick Cookware Set
-SKU_056,B,10,S5,Blender
-SKU_057,A,11,S3,Food Processor
-SKU_058,D,2,S1,Slow Cooker
-SKU_059,C,14,S3,Rice Cooker
-SKU_060,B,2,S2,Toaster Oven
-SKU_061,A,3,S6,Coffee Maker
-SKU_062,D,3,S5,Espresso Machine
-SKU_063,B,4,S6,Electric Kettle
-SKU_064,D,10,S2,Water Filter Pitcher
-SKU_065,C,10,S5,Glass Food Storage Containers
-SKU_066,D,5,S5,Silicone Baking Mats
-SKU_067,B,13,S3,Measuring Cups & Spoons
-SKU_068,D,12,S6,Vegetable Chopper
-SKU_069,C,9,S5,Salad Spinner
-SKU_070,D,3,S2,Cast Iron Skillet
-SKU_071,B,3,S3,Dutch Oven
-SKU_072,A,11,S5,Wine Glasses Set
-SKU_073,B,11,S2,Beer Mugs
-SKU_074,A,3,S6,Cocktail Shaker Set
-SKU_075,A,5,S1,Electric Wine Opener
-SKU_076,A,7,S1,Pet Water Fountain
-SKU_077,B,6,S6,Dog Bed
-SKU_078,D,5,S5,Cat Tree
-SKU_079,B,13,S5,Pet Grooming Kit
+agro_industria_e_comercio,D,10,SEL_e59aa562,Agro Industria E Comercio
+alimentos,C,7,SEL_16090f2c,Alimentos
+alimentos_bebidas,C,9,SEL_282f23a9,Alimentos Bebidas
+artes,D,10,SEL_c31eff83,Artes
+artigos_de_natal,D,13,SEL_113e3a78,Artigos De Natal
+audio,C,11,SEL_7040e82f,Audio
+automotivo,A,10,SEL_8581055c,Automotivo
+bebes,A,10,SEL_855668e0,Bebes
+bebidas,C,8,SEL_e9779976,Bebidas
+beleza_saude,A,9,SEL_cc419e06,Beleza Saude
+brinquedos,A,9,SEL_46dc3b2c,Brinquedos
+cama_mesa_banho,A,10,SEL_4a3ca931,Cama Mesa Banho
+casa_conforto,C,11,SEL_4a3ca931,Casa Conforto
+casa_construcao,B,11,SEL_213b25e6,Casa Construcao
+climatizacao,C,9,SEL_7a241947,Climatizacao
+consoles_games,B,11,SEL_37515688,Consoles Games
+construcao_ferramentas_construcao,B,9,SEL_6860153b,Construcao Ferramentas Construcao
+construcao_ferramentas_ferramentas,D,11,SEL_c8467937,Construcao Ferramentas Ferramentas
+construcao_ferramentas_iluminacao,C,8,SEL_d6b1ce66,Construcao Ferramentas Iluminacao
+construcao_ferramentas_jardim,D,10,SEL_8bb48dc1,Construcao Ferramentas Jardim
+construcao_ferramentas_seguranca,D,9,SEL_4a3ccda3,Construcao Ferramentas Seguranca
+cool_stuff,A,10,SEL_7a67c85e,Cool Stuff
+eletrodomesticos,B,9,SEL_d91fb3b7,Eletrodomesticos
+eletrodomesticos_2,D,11,SEL_e882b2a2,Eletrodomesticos 2
+eletronicos,B,11,SEL_8b321bb6,Eletronicos
+eletroportateis,B,9,SEL_4e7c18b9,Eletroportateis
+esporte_lazer,A,10,SEL_218d46b8,Esporte Lazer
+fashion_bolsas_e_acessorios,B,9,SEL_6560211a,Fashion Bolsas E Acessorios
+fashion_calcados,C,14,SEL_7142540d,Fashion Calcados
+fashion_roupa_masculina,D,11,SEL_aaed1309,Fashion Roupa Masculina
+fashion_underwear_e_moda_praia,D,11,SEL_a6fe7de3,Fashion Underwear E Moda Praia
+ferramentas_jardim,A,12,SEL_1f50f920,Ferramentas Jardim
+industria_comercio_e_negocios,C,8,SEL_0dd18406,Industria Comercio E Negocios
+informatica_acessorios,A,11,SEL_85d9eb9d,Informatica Acessorios
+instrumentos_musicais,B,10,SEL_f5a590cf,Instrumentos Musicais
+livros_interesse_geral,B,10,SEL_527801b5,Livros Interesse Geral
+livros_tecnicos,C,9,SEL_ba143b05,Livros Tecnicos
+malas_acessorios,B,9,SEL_dbc22125,Malas Acessorios
+market_place,C,10,SEL_aae3bfea,Market Place
+moveis_cozinha_area_de_servico_jantar_e_jardim,C,9,SEL_f80edd2c,Moveis Cozinha Area De Servico Jantar E Jardim
+moveis_decoracao,A,11,SEL_1025f0e2,Moveis Decoracao
+moveis_escritorio,B,19,SEL_7c67e144,Moveis Escritorio
+moveis_quarto,D,11,SEL_3ade81da,Moveis Quarto
+moveis_sala,C,12,SEL_701938c4,Moveis Sala
+papelaria,B,10,SEL_3d871de0,Papelaria
+pcs,D,11,SEL_53243585,Pcs
+perfumaria,A,9,SEL_cc419e06,Perfumaria
+pet_shop,B,9,SEL_66922902,Pet Shop
+relogios_presentes,A,10,SEL_6560211a,Relogios Presentes
+sinalizacao_e_seguranca,D,9,SEL_55d3daac,Sinalizacao E Seguranca
+telefonia,A,11,SEL_ea8482cd,Telefonia
+telefonia_fixa,D,11,SEL_b76dba6c,Telefonia Fixa
+utilidades_domesticas,A,9,SEL_53e4c6e0,Utilidades Domesticas

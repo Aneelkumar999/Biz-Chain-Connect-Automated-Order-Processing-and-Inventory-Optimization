@@ -6,15 +6,15 @@ from pathlib import Path
 # ---------------- Config ----------------
 API_URL = "http://127.0.0.1:8001"
 DATA_DIR = Path("data")
-FEATURE_FILE = DATA_DIR / "features" / "Time series features_ml.csv"  # Ensure this path is correct
+FEATURE_FILE = DATA_DIR / "features" / "Time series features_ml.csv"
 
 st.set_page_config(
-    page_title="Autonomous Inventory Reorder",
-    layout="wide"  # Changed to wide for better table view
+    page_title="BizChainConnect — Autonomous Inventory Reorder",
+    layout="wide"
 )
 
 st.title("📦 Autonomous Inventory Reorder System")
-st.caption("AI-powered demand forecasting & autonomous reorder decisions")
+st.caption("Deep Ensemble Forecasting + Double Deep Q-Network (Double DQN) Autonomous Replenishment")
 
 # ---------------- Load SKUs ----------------
 @st.cache_data
@@ -27,14 +27,30 @@ def load_skus():
 
 skus = load_skus()
 
+# ---------------- Sidebar Engine Selection ----------------
+st.sidebar.markdown("### 🧠 Replenishment Engine")
+policy_choice = st.sidebar.radio(
+    "Active Policy",
+    [
+        "Option B: Double Deep Q-Network (Double DQN - Main)",
+        "Option A: Rule-Based ROP (Heuristic Fallback)",
+    ],
+    index=0
+)
+active_policy = "Double DQN" if "Option B" in policy_choice else "RULE"
+
+st.sidebar.markdown("---")
+# ---------------- Navigation ----------------
+page = st.sidebar.radio("Navigate", ["Actionable Insights", "Product Predictions", "Global Overview", "Custom Predictions"])
+
 # ---------------- Simulation State ----------------
 if 'simulated_inventory' not in st.session_state:
     st.session_state['simulated_inventory'] = {}
 
-def get_data_with_simulation():
+def get_data_with_simulation(policy: str = "DQN"):
     """Fetches summary data and overrides with simulated inventory if present."""
     try:
-        summary_resp = requests.get(f"{API_URL}/dashboard/summary", timeout=10)
+        summary_resp = requests.get(f"{API_URL}/dashboard/summary?policy={policy}", timeout=10)
         if summary_resp.status_code == 200:
             data = summary_resp.json()
             df = pd.DataFrame(data)
@@ -44,9 +60,8 @@ def get_data_with_simulation():
                 sku = row['sku']
                 if sku in st.session_state['simulated_inventory']:
                     sim_val = st.session_state['simulated_inventory'][sku]
-                    df.at[index, 'available_inventory'] = sim_val
+                    df.at[index, 'available_inventory'] = int(sim_val)
                     
-                    # Recalculate logic locally for simulation
                     reorder_point = row['reorder_point']
                     forecast = row['forecasted_demand']
                     
@@ -57,39 +72,40 @@ def get_data_with_simulation():
 
                     if sim_val <= reorder_point:
                         df.at[index, 'action'] = "REORDER"
-                        df.at[index, 'stock_status'] = "LOW" # Simplified status update
+                        df.at[index, 'stock_status'] = "LOW"
                         target_stock = reorder_point + (forecast * 30)
-                        df.at[index, 'suggested_order_qty'] = max(1, target_stock - sim_val)
-                        df.at[index, 'recommendation_reason'] = "Inventory below Reorder Point (Sim)"
+                        df.at[index, 'suggested_order_qty'] = int(max(1, target_stock - sim_val))
+                        df.at[index, 'recommendation_reason'] = f"{policy} Agent: Inventory below Reorder Point (Simulated)"
                     else:
                         df.at[index, 'action'] = "OK"
                         df.at[index, 'stock_status'] = "OK"
                         df.at[index, 'suggested_order_qty'] = 0
-                        df.at[index, 'recommendation_reason'] = "Healthy Stock Level (Sim)"
+                        df.at[index, 'recommendation_reason'] = f"{policy} Agent: Healthy Stock Level (Simulated)"
                         
             return df
         else:
-            st.error("Failed to load data.")
+            st.error("Failed to load data from API. Make sure FastAPI server is running on port 8001.")
             return pd.DataFrame()
     except Exception as e:
-        st.error(f"Error: {e}")
+        st.error(f"API Connection Error: {e}")
         return pd.DataFrame()
-
-# ---------------- Navigation ----------------
-page = st.sidebar.radio("Navigate", ["Actionable Insights", "Product Predictions", "Global Overview", "Custom Predictions"])
 
 # ==========================================
 # PAGE 1: ACTIONABLE INSIGHTS
 # ==========================================
 if page == "Actionable Insights":
-    st.subheader("🚀 Actionable Insights & Recommendations")
+    st.subheader("🚀 Actionable Insights & Autonomous Reorders")
     
+    badge_color = "green" if "Option B" in policy_choice else "orange"
+    st.markdown(
+        f"**Active Decision Layer:** :{badge_color}[**{policy_choice}**] "
+        f"| Backend: `{API_URL}`"
+    )
+
     if st.button("Refresh Recommendations"):
         st.cache_data.clear()
-        # Clear simulation on refresh if desired, or keep it. 
-        # st.session_state['simulated_inventory'] = {} 
 
-    df = get_data_with_simulation()
+    df = get_data_with_simulation(policy=active_policy)
     
     if not df.empty:
         # Filter for reorders
@@ -101,25 +117,30 @@ if page == "Actionable Insights":
         if not reorder_df.empty:
             total_qty_needed = reorder_df["suggested_order_qty"].sum()
             c2.metric("Total Units to Order", f"{int(total_qty_needed):,}")
+        else:
+            c2.metric("Total Units to Order", "0")
+        c3.metric("Decision Engine", active_policy)
         
         # Priority Table
         st.divider()
         if not reorder_df.empty:
-            st.info("The following items have dropped below their reorder point. Suggested quantities target a 30-day supply.")
+            st.info(f"The following SKUs have been triggered for replenishment by the **{active_policy}** optimization engine.")
             
-            # Format for display
             display_cols = [
                 "sku", "available_inventory", "forecasted_demand", 
                 "days_of_supply", "reorder_point", "suggested_order_qty", "recommendation_reason"
             ]
-            
+            if "dqn_action" in reorder_df.columns and "Option B" in policy_choice:
+                display_cols.insert(6, "dqn_action")
+
             st.dataframe(
                 reorder_df[display_cols].sort_values("days_of_supply", ascending=True),
                 column_config={
                     "days_of_supply": st.column_config.NumberColumn("Days Supply", format="%.1f days"),
                     "suggested_order_qty": st.column_config.NumberColumn("Suggested Qty (Units)"),
+                    "dqn_action": st.column_config.NumberColumn("Double DQN Action (0-5)"),
                 },
-                use_container_width=True,
+                width='stretch',
                 height=500
             )
         else:
@@ -129,7 +150,8 @@ if page == "Actionable Insights":
 # PAGE 2: PRODUCT PREDICTIONS
 # ==========================================
 elif page == "Product Predictions":
-    st.subheader("🔎 Single Product Deep Dive")
+    st.subheader("🔎 Single Product Deep Dive & RL Policy Inference")
+    st.markdown(f"**Evaluation Engine:** `Option {active_policy}`")
     
     if not skus:
         st.error("No SKUs found. Check data source.")
@@ -141,19 +163,17 @@ elif page == "Product Predictions":
             sku = st.selectbox("Select SKU", skus)
 
         # ---------------- Inventory Lookup ----------------
-        # Fetch inventory early to populate defaults if not in session state
         current_inv_default = 0
         inventory_data = {}
 
         try:
-            r = requests.get(f"{API_URL}/inventory/{sku}", timeout=5)
+            r = requests.get(f"{API_URL}/inventory/{sku}?policy={active_policy}", timeout=5)
             if r.status_code == 200:
                 inventory_data = r.json()
                 current_inv_default = inventory_data.get("available_inventory", 0)
         except Exception:
             pass
         
-        # Use session state if available, else default
         if sku in st.session_state['simulated_inventory']:
             current_inv_val = st.session_state['simulated_inventory'][sku]
         else:
@@ -164,24 +184,24 @@ elif page == "Product Predictions":
                 st.session_state['simulated_inventory'][sku] = st.session_state[f"inv_input_{sku}"]
 
             current_inventory = st.number_input(
-                "Current Inventory Level (simulated)",
+                "Current Inventory Level (Simulation)",
                 min_value=0,
                 value=int(current_inv_val),
-                key=f"inv_input_{sku}",  # Unique key per SKU
+                key=f"inv_input_{sku}",
                 on_change=update_inventory
             )
-            # Ensure session state is synced if user didn't trigger on_change (e.g. initial load)
             st.session_state['simulated_inventory'][sku] = current_inventory
 
         # ---------------- Inventory Status ----------------
         st.divider()
-        st.subheader("📊 Inventory Status (Live from System)")
+        st.subheader("📊 Inventory Status & Reorder Decision")
 
         if inventory_data:
-            c1, c2, c3 = st.columns(3)
-            c1.metric(f"Available Inventory ({sku})", f"{inventory_data['available_inventory']} units")
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric(f"Available Inventory", f"{inventory_data['available_inventory']} units")
             c2.metric("On Hand", inventory_data["on_hand"])
             c3.metric("Reserved", inventory_data["reserved"])
+            c4.metric("Policy Used", inventory_data.get("policy", active_policy))
 
             if inventory_data["status"] == "OUT_OF_STOCK":
                 st.error("❌ Out of Stock")
@@ -194,62 +214,54 @@ elif page == "Product Predictions":
         else:
             st.error("Inventory data not found or API error")
 
-
         # ---------------- Reorder Logic ----------------
         st.divider()
-        st.subheader("📦 Reorder Decision Logic")
+        st.subheader("📦 AI Autonomous Decision Breakdown")
 
-        # Fetch forecasted demand dynamically from API
         try:
-            forecast_resp = requests.get(f"{API_URL}/forecast/{sku}", timeout=5)
-            if forecast_resp.status_code == 200:
-                forecast_data = forecast_resp.json()
-                forecasted_demand = forecast_data.get("forecasted_demand", 0.0)
-                reorder_point = forecast_data.get("reorder_point", 0.0)
+            reorder_resp = requests.get(f"{API_URL}/reorder/{sku}?policy={active_policy}", timeout=5)
+            if reorder_resp.status_code == 200:
+                rdata = reorder_resp.json()
+                c1, c2, c3, c4 = st.columns(4)
+                c1.metric("Forecasted Daily Demand", rdata.get("forecasted_demand", 0.0))
+                c2.metric("Reorder Point", rdata.get("reorder_point", 0.0))
+                c3.metric("Lead Time", f"{rdata.get('lead_time_days', 7)} days")
+                c4.metric("Suggested Order Qty", f"{rdata.get('suggested_order_qty', 0)} units")
+
+                st.info(f"**Policy Reason:** {rdata.get('recommendation_reason')}")
+
+                if "Option B" in policy_choice and rdata.get("q_values"):
+                    with st.expander("🧠 Double Deep Q-Network (Double DQN) Internal Q-Values (Actions 0 - 5)"):
+                        q_df = pd.DataFrame({
+                            "Action": [f"Action {i} ({i*10} units)" for i in range(len(rdata["q_values"]))],
+                            "Q-Value": rdata["q_values"]
+                        })
+                        st.table(q_df)
             else:
-                forecasted_demand = 0.0
-                reorder_point = 0.0
-                st.warning("Forecast not available.")
+                st.warning("Reorder details not available.")
         except Exception as e:
-            forecasted_demand = 0.0
-            reorder_point = 0.0
-            st.error(f"Forecast API error: {e}")
-
-        c1, c2 = st.columns(2)
-        c1.metric("Forecasted Daily Demand", forecasted_demand)
-        c2.metric("Reorder Point", reorder_point)
-
-        # ---------------- Effective Inventory ----------------
-        st.caption("Comparing 'Current Inventory Level' against 'Reorder Point'")
-        effective_inventory = current_inventory
-        st.metric("Effective Inventory Used", effective_inventory)
-
-        # ---------------- Decision ----------------
-        if effective_inventory <= reorder_point:
-            st.error("🔴 Reorder Required")
-        else:
-            st.success("🟢 No Reorder Needed")
+            st.error(f"Reorder API error: {e}")
 
 # ==========================================
 # PAGE 3: GLOBAL OVERVIEW
 # ==========================================
 elif page == "Global Overview":
     st.subheader("🌍 Global Inventory Overview")
+    st.caption(f"Evaluated with **{policy_choice}**")
     
     if st.button("Refresh Data"):
         st.cache_data.clear()
-        # st.session_state['simulated_inventory'] = {}
 
-    df_summary = get_data_with_simulation()
+    df_summary = get_data_with_simulation(policy=active_policy)
 
     if not df_summary.empty:
-        # 1. Metrics Logic
         total_skus = len(df_summary)
         reorder_needed = df_summary[df_summary["action"] == "REORDER"].shape[0]
         
-        c1, c2 = st.columns(2)
+        c1, c2, c3 = st.columns(3)
         c1.metric("Total SKUs", total_skus)
         c2.metric("Reorder Alerts", reorder_needed, delta_color="inverse")
+        c3.metric("Autonomous Policy", active_policy)
 
         # Search Bar
         st.divider()
@@ -258,17 +270,17 @@ elif page == "Global Overview":
         if search_query:
             df_summary = df_summary[df_summary["sku"].str.contains(search_query, na=False)]
 
-        # 2. Table
+        # Table
         st.dataframe(
             df_summary.style.map(
                 lambda x: "color: red; font-weight: bold" if x == "REORDER" else "color: green", 
                 subset=["action"]
             ),
-            use_container_width=True,
+            width='stretch',
             height=500
         )
         
-        # 3. Graph (Inventory vs Reorder Point)
+        # Graph
         if not df_summary.empty:
             st.subheader("Inventory vs Reorder Point")
             chart_data = df_summary[["sku", "available_inventory", "reorder_point"]].set_index("sku")
@@ -293,43 +305,43 @@ elif page == "Custom Predictions":
                 
             if st.button("Run Predictions"):
                 with st.spinner("Generating insights..."):
-                    
                     df_to_process = df_custom
                     if len(df_to_process) > 50000:
-                        st.warning(f"⚠️ Your file is extremely large ({len(df_to_process)} rows). Truncating to the first 50,000 rows to prevent browser memory limits. The backend will aggregate this timeline by SKU and Date.")
+                        st.warning(f"⚠️ Truncating to first 50,000 rows for memory limits.")
                         df_to_process = df_to_process.head(50000)
                         
-                    # Convert to list of dicts for JSON payload
                     payload = df_to_process.to_dict(orient="records")
                     
                     try:
-                        resp = requests.post(f"{API_URL}/dashboard/custom_summary", json=payload, timeout=90)
+                        resp = requests.post(
+                            f"{API_URL}/dashboard/custom_summary?policy={active_policy}",
+                            json=payload,
+                            timeout=90
+                        )
                         if resp.status_code == 200:
                             data = resp.json()
                             df_result = pd.DataFrame(data)
                             
                             if not df_result.empty:
-                                # 1. Metrics Logic
                                 total_skus = len(df_result)
                                 reorder_needed = df_result[df_result["action"] == "REORDER"].shape[0]
                                 
-                                c1, c2 = st.columns(2)
+                                c1, c2, c3 = st.columns(3)
                                 c1.metric("Total SKUs Processed", total_skus)
                                 c2.metric("Reorder Alerts", reorder_needed, delta_color="inverse")
+                                c3.metric("Policy Used", active_policy)
 
                                 st.divider()
-                                # 2. Results Table
                                 st.subheader("Prediction Results")
                                 st.dataframe(
                                     df_result.style.map(
                                         lambda x: "color: red; font-weight: bold" if x == "REORDER" else "color: green", 
                                         subset=["action"]
                                     ),
-                                    use_container_width=True,
+                                    width='stretch',
                                     height=400
                                 )
                                 
-                                # 3. Graph
                                 st.subheader("Inventory vs Reorder Point (Custom Data)")
                                 chart_data = df_result[["sku", "available_inventory", "reorder_point"]].set_index("sku")
                                 st.bar_chart(chart_data)

@@ -1,0 +1,4 @@
+Inventory Turnover: 7.69
+Stockouts: 1.54
+Holding Cost: 0.145
+Fill Rate: 90.7%

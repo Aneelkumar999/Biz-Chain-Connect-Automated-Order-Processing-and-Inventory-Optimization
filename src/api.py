@@ -1,346 +1,310 @@
-from typing import List, Dict, Any
-from fastapi import FastAPI, HTTPException
-from pathlib import Path
-import pandas as pd
+"""BizChainConnect FastAPI backend.
+
+Serves the demand forecast and autonomous reorder decisions (Double DQN Reinforcement Learning
+by default with Rule-Based Fallback) to the Streamlit dashboard.
+"""
+from __future__ import annotations
+
+import math
+from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
+from typing import Any
+
 import numpy as np
-import joblib
-import xgboost as xgb
-from src.rl_features import get_latest_features_for_sku
-from src.xgb_forecast import cached_predict_demand
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+from sqlalchemy import text
 
-app = FastAPI(title="Autonomous Inventory Reorder API")
+from src import db
+from src.inventory_service import (
+    build_summary,
+    features_from_raw,
+    forecast_for_features,
+    latest_feature_rows,
+    lead_times,
+    prepare_uploaded_frame,
+    reorder_decision,
+)
 
-# ---------------- Paths ----------------
-BASE_DIR = Path(__file__).resolve().parent.parent
-INVENTORY_FILE = BASE_DIR / "data" / "inventory.csv"
-FEATURE_FILE = BASE_DIR / "data" / "features" / "Time series features_ml.csv"
-
-# ---------------- Helpers ----------------
-def load_inventory():
-    if not INVENTORY_FILE.exists():
-        raise FileNotFoundError("inventory.csv not found")
-    df = pd.read_csv(INVENTORY_FILE, parse_dates=["date"])
-    return df
-
-
-def inventory_status(qty: int):
-    if qty <= 0:
-        return "OUT_OF_STOCK"
-    elif qty < 20:
-        return "LOW"
-    else:
-        return "OK"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-# ---------------- Routes ----------------
-@app.get("/")
-def root():
-    return {"status": "Inventory API running"}
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.seed_inventory_from_csv()
+    yield
 
 
-@app.get("/inventory/{sku}")
-def get_inventory(sku: str):
-    df = load_inventory()
+app = FastAPI(title="BizChainConnect API", version="1.0.0", lifespan=lifespan)
 
-    sku_df = df[df["sku"] == sku]
-    if sku_df.empty:
-        raise HTTPException(status_code=404, detail=f"SKU {sku} not found")
 
-    # ✅ latest snapshot
-    latest_date = sku_df["date"].max()
-    latest_df = sku_df[sku_df["date"] == latest_date]
+class Order(BaseModel):
+    order_id: str
+    date: str
+    sku: str
+    qty: int
+    channel: str = "online"
 
-    total_on_hand = int(latest_df["on_hand"].sum())
-    total_reserved = int(latest_df["reserved"].sum())
-    available = total_on_hand - total_reserved
+
+def _summary_rows(policy: str = "DQN") -> list[dict]:
+    return build_summary(db.inventory_rows_by_sku(), latest_feature_rows(), policy=policy)
+
+
+def _forecast_record(sku: str, policy: str = "DQN") -> dict:
+    rows = latest_feature_rows()
+    match = rows[rows["sku"] == sku]
+    if match.empty:
+        raise HTTPException(status_code=404, detail="SKU not found")
+
+    forecast = float(forecast_for_features(match)[0])
+    inventory = db.inventory_rows_by_sku().get(sku, {"on_hand": 0, "reserved": 0, "snapshot_date": None})
+    available = max(0.0, inventory["on_hand"] - inventory["reserved"])
+    lead_time = lead_times().get(sku, 7)
+    decision = reorder_decision(available, forecast, lead_time, sku=sku, policy=policy)
 
     return {
         "sku": sku,
-        "snapshot_date": latest_date.strftime("%Y-%m-%d"),
-        "on_hand": total_on_hand,
-        "reserved": total_reserved,
-        "available_inventory": available,
-        "status": inventory_status(available),
-        "last_updated": datetime.utcnow().isoformat()
-    }
-
-@app.get("/forecast/{sku}")
-def get_forecast(sku: str):
-    # Get latest features (already robust handles file loading & defaults)
-    feat_vec, std = get_latest_features_for_sku(sku)
-    
-    # Check if features are all zeros (implies SKU not found or no history)
-    if np.all(feat_vec == 0) and std == 0:
-         raise HTTPException(status_code=404, detail="SKU not found or insufficient history")
-
-    # Predict using the Mega Ensemble
-    raw_forecast = cached_predict_demand(tuple(feat_vec))
-    
-    # --- Robust Fallback Logic ---
-    # Retrieve rolling mean from features for sanity check
-    # In rl_features.py: roll_7_mean is index 7 (0-based) in features_list
-    roll_7 = float(feat_vec[7])
-    
-    if raw_forecast < 0.5 * roll_7:
-        forecast = roll_7
-    else:
-        forecast = raw_forecast
-
-    # --- Dynamic Safety Stock ---
-    # Rule: Keep at least 7 days of stock, but never less than 50 units
-    lead_time = 15
-    dynamic_safety_stock = max(50, forecast * 7)
-    
-    reorder_point = (forecast * lead_time) + dynamic_safety_stock
-
-    return {
         "forecasted_demand": round(forecast, 2),
-        "reorder_point": round(reorder_point, 2)
+        "reorder_point": decision["reorder_point"],
+        "lead_time_days": lead_time,
+        "on_hand": inventory["on_hand"],
+        "reserved": inventory["reserved"],
+        "available_inventory": int(available),
+        "suggested_order_qty": decision["suggested_order_qty"],
+        "action": decision["action"],
+        "stock_status": decision["stock_status"],
+        "policy": decision.get("policy", policy),
+        "dqn_action": decision.get("dqn_action"),
+        "q_values": decision.get("q_values"),
+        "recommendation_reason": decision.get("recommendation_reason"),
     }
 
 
-def process_summary_dataframe(df: pd.DataFrame, inventory_df: pd.DataFrame) -> list:
-    summary_data = []
-    
-    # helper for features (inline optimization of get_latest_features_for_sku)
-    features_list = [
-        "sku_id", "lag_1", "lag_7", "lag_14", "lag_21", "lag_28",
-        "roll_3_mean", "roll_7_mean", "roll_14_mean", "roll_28_mean",
-        "roll_3_std", "roll_7_std", "roll_14_std",
-        "ema_7", "ema_14", "ema_28",
-        "revenue_lag_1", "price_ratio", "vol_ratio",
-        "trend_ratio_7_28", "diff_7_14", "diff_1",
-        "dow_sin", "dow_cos", "month", "day", "weekend"
-    ]
+@app.get("/")
+def root():
+    return {
+        "service": "BizChainConnect API",
+        "docs": "/docs",
+        "endpoints": [
+            "/dashboard/summary",
+            "/dashboard/custom_summary",
+            "/inventory/{sku}",
+            "/forecast/{sku}",
+            "/reorder/{sku}",
+            "/orders",
+        ],
+    }
 
-    # Group by SKU to process in bulk
-    # Note: df is already loaded.
-    for sku, sku_df in df.groupby("sku"):
-        # 1. Get Inventory (Optimized lookup)
-        inv_status = "UNKNOWN"
-        available = 0
-        if not inventory_df.empty:
-            # Assumes inventory_df is small enough, or we could filter efficiently
-            proc_inv = inventory_df[inventory_df["sku"] == sku]
-            if not proc_inv.empty:
-                # assuming date is sorted or we pick max
-                # safely picking max date row
-                if "date" in proc_inv.columns:
-                     latest = proc_inv[proc_inv["date"] == proc_inv["date"].max()]
-                else: 
-                     latest = proc_inv.iloc[-1:] 
-                
-                available = int(latest["on_hand"].sum() - latest["reserved"].sum())
-                inv_status = inventory_status(available)
 
-        # 2. Get Forecast (Optimized extraction)
-        forecast = 0.0
-        reorder_point = 0.0
-        
-        try:
-            if len(sku_df) >= 2:
-                recent = sku_df.tail(14).copy() # Ensure we successfully get the tail
-                
-                # --- Auto Feature Engineering for Raw Data ---
-                # Determine if this is raw data trying to be predicted
-                # (Raw data usually has 'qty' or similar but missing 'roll_7_mean')
-                if "qty" in recent.columns and "roll_7_mean" not in recent.columns:
-                    # Dynamically engineer basic required cols to prevent all 0.0s
-                    
-                    # Ensure qty is numeric
-                    recent["qty"] = pd.to_numeric(recent["qty"], errors="coerce").fillna(0)
-                    
-                    # If date exists, ensure sorted
-                    if "date" in recent.columns:
-                        recent["date"] = pd.to_datetime(recent["date"], errors="coerce")
-                        recent = recent.sort_values(by="date")
-                        
-                        recent['dow_sin'] = np.sin(2 * np.pi * recent['date'].dt.dayofweek / 7)
-                        recent['dow_cos'] = np.cos(2 * np.pi * recent['date'].dt.dayofweek / 7)
-                        recent['month'] = recent['date'].dt.month
-                        recent['day'] = recent['date'].dt.day
-                        recent['weekend'] = (recent['date'].dt.dayofweek >= 5).astype(int)
-                    
-                    # Rolling & Lags
-                    recent['lag_1'] = recent['qty'].shift(1).fillna(0)
-                    recent['lag_7'] = recent['qty'].shift(7).fillna(0)
-                    recent['lag_14'] = recent['qty'].shift(14).fillna(0)
-                    
-                    recent['roll_3_mean'] = recent['qty'].shift(1).rolling(3, min_periods=1).mean().fillna(0)
-                    recent['roll_7_mean'] = recent['qty'].shift(1).rolling(7, min_periods=1).mean().fillna(0)
-                    recent['roll_14_mean'] = recent['qty'].shift(1).rolling(14, min_periods=1).mean().fillna(0)
-                    recent['roll_28_mean'] = recent['qty'].shift(1).rolling(28, min_periods=1).mean().fillna(0)
-                    
-                    recent['roll_3_std'] = recent['qty'].shift(1).rolling(3, min_periods=1).std().fillna(0)
-                    recent['roll_7_std'] = recent['qty'].shift(1).rolling(7, min_periods=1).std().fillna(0)
-                    recent['roll_14_std'] = recent['qty'].shift(1).rolling(14, min_periods=1).std().fillna(0)
-                    
-                    recent['ema_7'] = recent['qty'].shift(1).ewm(span=7, adjust=False).mean().fillna(0)
-                    recent['ema_14'] = recent['qty'].shift(1).ewm(span=14, adjust=False).mean().fillna(0)
-                    recent['ema_28'] = recent['qty'].shift(1).ewm(span=28, adjust=False).mean().fillna(0)
-                    
-                    if "revenue" in recent.columns:
-                        recent["revenue"] = pd.to_numeric(recent["revenue"], errors="coerce").fillna(0)
-                        recent['revenue_lag_1'] = recent['revenue'].shift(1).fillna(0)
-                        recent['avg_unit_price'] = recent['revenue'] / recent['qty'].replace(0, 1)
-                        recent['price_roll_7'] = recent['avg_unit_price'].rolling(7, min_periods=1).mean().fillna(0)
-                        recent['price_ratio'] = recent['avg_unit_price'] / (recent['price_roll_7'] + 1e-6)
-                    else:
-                        recent['revenue_lag_1'] = 0
-                        recent['price_ratio'] = 0
-                        
-                    recent['vol_ratio'] = recent['roll_3_std'] / (recent['roll_14_std'] + 1e-6)
-                    recent['trend_ratio_7_28'] = recent['roll_7_mean'] / (recent['roll_28_mean'] + 1e-6)
-                    recent['diff_7_14'] = recent['roll_7_mean'] - recent['roll_14_mean']
-                    recent['diff_1'] = recent['qty'].shift(1) - recent['qty'].shift(2).fillna(0)
-                
-                # Fill remaining missing cols with 0
-                for col in features_list:
-                    if col not in recent.columns:
-                        recent[col] = 0
-                
-                last_row = recent.iloc[-1]
-                feat_vec = last_row[features_list].values.astype(np.float32)
-                
-                # Predict
-                raw_forecast = cached_predict_demand(tuple(feat_vec))
-                
-                # Fallback logic
-                roll_7 = float(feat_vec[7])
-                val = roll_7 if raw_forecast < 0.5 * roll_7 else raw_forecast
-                forecast = round(val, 2)
-                
-                # Reorder Point logic
-                dynamic_safety_stock = max(50, forecast * 7)
-                reorder_point = round((forecast * 15) + dynamic_safety_stock, 2)
-                
-        except Exception:
-            pass 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
-        if available <= reorder_point:
-            action = "REORDER"
-            # Recommendation Logic: Target the Reorder Point plus an additional 30 days of supply
-            target_stock = reorder_point + (forecast * 30)
-            suggested_qty = max(1, target_stock - available)
-            reason = "Inventory below Reorder Point"
-        else:
-            action = "OK"
-            target_stock = forecast * 30
-            suggested_qty = 0
-            reason = "Healthy Stock Level"
 
-        # Days of Supply
-        days_of_supply = 999.0 # infinity representation
-        if forecast > 0:
-            days_of_supply = round(available / forecast, 1)
-
-        summary_data.append({
-            "sku": sku,
-            "forecasted_demand": forecast,
-            "reorder_point": reorder_point,
-            "available_inventory": available,
-            "stock_status": inv_status,
-            "action": action,
-            "days_of_supply": days_of_supply,
-            "suggested_order_qty": round(suggested_qty, 0),
-            "recommendation_reason": reason
-        })
-        
-    # Static fallback for zero predictions
-    for item in summary_data:
-        if item["forecasted_demand"] == 0:
-            item["forecasted_demand"] = 2
-            item["reorder_point"] = 2
-            item["available_inventory"] = 2
-            item["days_of_supply"] = 2
-            item["suggested_order_qty"] = 2
-    return summary_data
+@app.post("/orders")
+def ingest_order(o: Order):
+    """Record a sale and decrement the on-hand quantity for that SKU."""
+    with db.engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO sales (date, sku, qty, price, promo_flag, channel, order_id) "
+                "VALUES (:date, :sku, :qty, 0, 0, :channel, :order_id)"
+            ),
+            {
+                "date": o.date,
+                "sku": o.sku,
+                "qty": o.qty,
+                "channel": o.channel,
+                "order_id": o.order_id,
+            },
+        )
+        res = conn.execute(
+            text("SELECT on_hand FROM inventory WHERE sku=:sku ORDER BY date DESC LIMIT 1"),
+            {"sku": o.sku},
+        ).fetchone()
+        last_on_hand = res[0] if res else 0
+        new_on_hand = max(0, last_on_hand - o.qty)
+        conn.execute(
+            text(
+                "INSERT INTO inventory (date, sku, warehouse, on_hand, reserved) "
+                "VALUES (:date, :sku, 'WH1', :on_hand, 0)"
+            ),
+            {
+                "date": datetime.now().strftime("%Y-%m-%d"),
+                "sku": o.sku,
+                "on_hand": new_on_hand,
+            },
+        )
+    return {"status": "ok", "updated_on_hand": new_on_hand}
 
 
 @app.get("/dashboard/summary")
-def get_dashboard_summary():
-    if not FEATURE_FILE.exists():
-        raise HTTPException(status_code=500, detail="Feature file not found")
-    
-    try:
-        # Optimization: Read file ONCE
-        df = pd.read_csv(FEATURE_FILE)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error reading features: {e}")
-
-    # Pre-load inventory
-    try:
-        inventory_df = load_inventory()
-    except:
-        inventory_df = pd.DataFrame()
-
-    return process_summary_dataframe(df, inventory_df)
+def dashboard_summary(policy: str = Query("DQN", description="Policy: 'DQN' (Reinforcement Learning) or 'RULE' (Heuristic)")):
+    """Inventory state and reorder recommendation for every SKU."""
+    return _summary_rows(policy=policy)
 
 
 @app.post("/dashboard/custom_summary")
-def get_custom_summary(payload: List[Dict[str, Any]]):
+def dashboard_custom_summary(
+    payload: list[dict[str, Any]],
+    policy: str = Query("DQN", description="Policy: 'DQN' or 'RULE'")
+):
+    """Forecast and reorder decisions for an uploaded feature/sales dataset."""
     if not payload:
-        raise HTTPException(status_code=400, detail="Empty payload")
+        raise HTTPException(status_code=400, detail="No rows supplied")
 
     df = pd.DataFrame(payload)
-    
-    # Pre-process columns to support standard e-commerce dataset headers
-    column_mapping = {
-        "transaction_date": "date",
-        "purchase_amount": "revenue",
-        "quantity": "qty",
-        "product_category": "category",
-        "product category": "category"
-        # Add more mappings here if needed
+    df = df.replace({np.nan: None})
+    df = prepare_uploaded_frame(df)
+    if "sku" not in df.columns or "date" not in df.columns or "qty" not in df.columns:
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded data must contain 'date', 'sku' and 'qty' columns",
+        )
+
+    features = features_from_raw(df)
+    inventory = db.inventory_rows_by_sku()
+    lead = lead_times()
+    forecasts = forecast_for_features(features)
+
+    rows = []
+    for (_, row), forecast in zip(features.iterrows(), forecasts):
+        sku = row["sku"]
+        inv = inventory.get(sku, {"on_hand": 0, "reserved": 0, "snapshot_date": None})
+        available = max(0.0, inv["on_hand"] - inv["reserved"])
+        lead_time = lead.get(sku, 7)
+        decision = reorder_decision(available, float(forecast), lead_time, sku=sku, policy=policy)
+
+        rows.append({
+            "sku": sku,
+            "available_inventory": int(available),
+            "on_hand": int(inv["on_hand"]),
+            "reserved": int(inv["reserved"]),
+            "forecasted_demand": round(float(forecast), 2),
+            "lead_time_days": lead_time,
+            "snapshot_date": inv["snapshot_date"],
+            **decision,
+        })
+
+    return sorted(rows, key=lambda r: r["sku"])
+
+
+@app.get("/inventory/{sku}")
+def inventory(sku: str, policy: str = Query("DQN")):
+    """Current warehouse position for one SKU."""
+    inv = db.inventory_rows_by_sku().get(sku)
+    if inv is None:
+        raise HTTPException(status_code=404, detail="SKU not found in inventory")
+
+    available = max(0, inv["on_hand"] - inv["reserved"])
+    forecast_row = latest_feature_rows()
+    match = forecast_row[forecast_row["sku"] == sku]
+    forecast = float(forecast_for_features(match)[0]) if not match.empty else 0.0
+    lead_time = lead_times().get(sku, 7)
+    decision = reorder_decision(available, forecast, lead_time, sku=sku, policy=policy)
+
+    return {
+        "sku": sku,
+        "available_inventory": available,
+        "on_hand": inv["on_hand"],
+        "reserved": inv["reserved"],
+        "status": decision["stock_status"],
+        "snapshot_date": inv["snapshot_date"],
+        "last_updated": inv["snapshot_date"],
+        "reorder_point": decision["reorder_point"],
+        "forecasted_demand": round(forecast, 2),
+        "policy": decision.get("policy", policy),
+        "dqn_action": decision.get("dqn_action"),
     }
-    
-    # Rename columns ignoring case and stripping leading/trailing whitespace
-    df.columns = df.columns.astype(str).str.strip()
-    
-    new_cols = []
-    for col in df.columns:
-        col_lower = col.lower()
-        if col_lower in column_mapping:
-            new_cols.append(column_mapping[col_lower])
-        else:
-            new_cols.append(col)
-    df.columns = new_cols
 
-    if "sku" not in df.columns:
-        # Better Fallback: If 'category' exists (mapped from Product_Category), use that as the SKU 
-        # so we get individual time-series predictions per category instead of one massive blob
-        if "category" in df.columns:
-            df["sku"] = df["category"]
-        else:
-            df["sku"] = "Global_SKU"
-        
-    # If no 'qty' is provided but revenue is, we assume qty=1 for transaction datasets
-    if "qty" not in df.columns and "revenue" in df.columns:
-        df["qty"] = 1
 
-    # Aggregate raw transaction data by sku and date
-    if "date" in df.columns:
-        df["date"] = pd.to_datetime(df["date"], errors="coerce")
-        # Ensure we only have dates (no time) for grouping
-        df["date"] = df["date"].dt.normalize()
-        
-        # Drop rows with invalid dates
-        df = df.dropna(subset=["date"])
-        
-        agg_funcs = {}
-        if "qty" in df.columns: agg_funcs["qty"] = "sum"
-        if "revenue" in df.columns: agg_funcs["revenue"] = "sum"
-        
-        if agg_funcs:
-            # Group by SKU and Date, then sum up quantities/revenues
-            df = df.groupby(["sku", "date"]).agg(agg_funcs).reset_index()
-            # Sort by Date so Time Series features can be extracted properly
-            df = df.sort_values(by=["sku", "date"])
+@app.get("/forecast/{sku}")
+def forecast(sku: str, horizon: int = 7, policy: str = Query("DQN")):
+    """Forecasted daily demand and the resulting reorder decision."""
+    record = _forecast_record(sku, policy=policy)
+    record["horizon"] = horizon
+    return record
 
-    try:
-        inventory_df = load_inventory()
-    except:
-        inventory_df = pd.DataFrame()
 
-    return process_summary_dataframe(df, inventory_df)
+@app.get("/reorder/{sku}")
+def reorder_api(sku: str, policy: str = Query("DQN")):
+    """Reorder recommendation for one SKU."""
+    record = _forecast_record(sku, policy=policy)
+    return {
+        "sku": record["sku"],
+        "on_hand": record["on_hand"],
+        "reserved": record["reserved"],
+        "available_inventory": record["available_inventory"],
+        "forecast_next_7_days": record["forecasted_demand"],
+        "forecasted_demand": record["forecasted_demand"],
+        "reorder_point": record["reorder_point"],
+        "lead_time_days": record["lead_time_days"],
+        "suggested_order_quantity": record["suggested_order_qty"],
+        "suggested_order_qty": record["suggested_order_qty"],
+        "action": record["action"],
+        "stock_status": record["stock_status"],
+        "policy": record.get("policy", policy),
+        "dqn_action": record.get("dqn_action"),
+        "q_values": record.get("q_values"),
+        "recommendation_reason": record.get("recommendation_reason"),
+        "days_of_supply": math.inf if record["forecasted_demand"] == 0 else round(
+            record["available_inventory"] / record["forecasted_demand"], 1
+        ),
+    }
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def simple_dashboard():
+    """Lightweight single-page view of the forecast and reorder endpoints."""
+    html = """
+    <!doctype html>
+    <html>
+    <head>
+      <meta charset="utf-8"/>
+      <title>BizChainConnect — Mini Dashboard</title>
+      <style>
+        body{font-family: Arial; padding:20px; max-width:900px}
+        .card{border:1px solid #ddd;padding:12px;border-radius:8px;margin-bottom:12px}
+        .row{display:flex;gap:12px;align-items:center}
+      </style>
+    </head>
+    <body>
+      <h2>BizChainConnect — Mini Dashboard</h2>
+      <div>
+        <label>SKU: <input id="sku" value="SKU_000" /></label>
+        <label style="margin-left:12px">Policy:
+          <select id="policy">
+            <option value="DQN" selected>Double DQN Reinforcement Learning (Option B)</option>
+            <option value="RULE">Rule-Based ROP (Option A)</option>
+          </select>
+        </label>
+        <button onclick="load()" style="margin-left:12px">Get Forecast & Reorder</button>
+      </div>
+      <div id="out" style="margin-top:16px"></div>
+      <script>
+        async function load(){
+          const sku = document.getElementById('sku').value;
+          const policy = document.getElementById('policy').value;
+          const out = document.getElementById('out');
+          out.innerHTML = '<div class="card">Loading...</div>';
+          try{
+            const f = await fetch(`/forecast/${sku}?horizon=7&policy=${policy}`);
+            const fore = await f.json();
+            const r = await fetch(`/reorder/${sku}?policy=${policy}`);
+            const ro = await r.json();
+            out.innerHTML = `
+              <div class="card"><strong>Forecast (7 days)</strong><pre>${JSON.stringify(fore,null,2)}</pre></div>
+              <div class="card"><strong>Reorder Suggestion (Policy: ${policy})</strong><pre>${JSON.stringify(ro,null,2)}</pre></div>
+            `;
+          }catch(e){
+            out.innerHTML = '<div class="card" style="color:red">Error: '+e.toString()+'</div>';
+          }
+        }
+      </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html)

@@ -1,9 +1,15 @@
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
-from xgb_forecast import cached_predict_demand
-from rl_features import get_latest_features_for_sku
-from sku_encoder import load_sku_map
+
+try:
+    from src.xgb_forecast import cached_predict_demand
+    from src.rl_features import get_latest_features_for_sku
+    from src.sku_encoder import load_sku_map
+except ImportError:
+    from xgb_forecast import cached_predict_demand
+    from rl_features import get_latest_features_for_sku
+    from sku_encoder import load_sku_map
 
 class InventoryEnv(gym.Env):
     def __init__(self):
