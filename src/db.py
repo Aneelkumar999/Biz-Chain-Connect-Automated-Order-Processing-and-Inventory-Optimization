@@ -11,9 +11,10 @@ DB_URL = f"sqlite:///{DB_FILE.as_posix()}"
 engine = create_engine(DB_URL, echo=False)
 
 
-def inventory_rows_by_sku() -> dict:
+def inventory_rows_by_sku(target_engine=None) -> dict:
     """Latest inventory snapshot per SKU."""
-    with engine.connect() as conn:
+    eng = target_engine or engine
+    with eng.connect() as conn:
         rows = conn.execute(
             text(
                 "SELECT sku, on_hand, reserved, date FROM ("
@@ -27,6 +28,67 @@ def inventory_rows_by_sku() -> dict:
         r[0]: {"on_hand": int(r[1] or 0), "reserved": int(r[2] or 0), "snapshot_date": r[3]}
         for r in rows
     }
+
+
+def migrate_purchase_orders_table(target_engine=None) -> None:
+    """Idempotently migrate purchase_orders table without touching existing rows."""
+    eng = target_engine or engine
+    with eng.begin() as conn:
+        conn.execute(
+            text(
+                """CREATE TABLE IF NOT EXISTS purchase_orders (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    order_id TEXT,
+                    sku TEXT NOT NULL,
+                    qty INTEGER NOT NULL,
+                    created_at TEXT NOT NULL,
+                    expected_delivery_at TEXT,
+                    received_at TEXT,
+                    lead_time_days INTEGER,
+                    status TEXT NOT NULL,
+                    updated_at TEXT,
+                    idempotency_key TEXT,
+                    policy_source TEXT,
+                    notes TEXT
+                );"""
+            )
+        )
+        existing_cols = {
+            row[1]
+            for row in conn.execute(text("PRAGMA table_info(purchase_orders)")).fetchall()
+        }
+        additions = {
+            "order_id": "TEXT",
+            "expected_delivery_at": "TEXT",
+            "received_at": "TEXT",
+            "lead_time_days": "INTEGER",
+            "updated_at": "TEXT",
+            "idempotency_key": "TEXT",
+            "policy_source": "TEXT",
+            "notes": "TEXT",
+        }
+        for col, col_type in additions.items():
+            if col not in existing_cols:
+                conn.execute(text(f"ALTER TABLE purchase_orders ADD COLUMN {col} {col_type}"))
+
+        conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS ux_po_order_id "
+                "ON purchase_orders (order_id) WHERE order_id IS NOT NULL"
+            )
+        )
+        conn.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS ux_po_idempotency_key "
+                "ON purchase_orders (idempotency_key) WHERE idempotency_key IS NOT NULL"
+            )
+        )
+        conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_po_sku_status "
+                "ON purchase_orders (sku, status)"
+            )
+        )
 
 
 def seed_inventory_from_csv(csv_path: Path | None = None) -> int:

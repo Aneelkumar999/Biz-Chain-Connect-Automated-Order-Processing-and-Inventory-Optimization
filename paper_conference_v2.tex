@@ -1,0 +1,145 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\begin{document}
+
+\title{BizChainConnect: A Forecasting-Driven, Lead-Time-Aware Reinforcement Learning Framework for Inventory Optimization}
+
+\titlerunning{BizChainConnect: Forecasting-Driven Lead-Time RL}
+
+\author{Author Names To Be Added}
+\authorrunning{Authors}
+\institute{Institutional Affiliations To Be Added}
+
+\maketitle
+
+\begin{abstract}
+Retail and e-commerce supply chains face intermittent demand, zero-inflated sales, and multi-day supplier lead times that degrade static replenishment rules. We present \textbf{BizChainConnect}, a modular inventory optimization framework integrating leak-free daily demand forecasting with lead-time-aware Double Deep Q-Network (DDQN) reinforcement learning and a persistent simulated purchase-order (PO) pipeline. On a chronological holdout across 53 Olist product categories ($n = 2{,}968$ forecast-origin observations, 7-day purge), Ridge regression ($\text{MAE}=1.2175$, $\text{RMSE}=2.1520$, $R^2=0.9041$) outperformed a 3-seed XGBoost ensemble ($\text{MAE}=1.3353$, $\text{RMSE}=2.5391$, $R^2=0.8664$, $\text{wMAPE}=28.15\%$), which is retained as the modular forecasting interface. For replenishment under supplier lead times ($7$--$19$ days), we extend a canonical 4D DDQN baseline to an 8D Lead-Time DDQN incorporating three in-transit pipeline buckets ($1$--$7$, $8$--$14$, $15+$ days) and evaluate seven policies over 159 paired 63-day holdout episodes ($53$ SKU clusters $\times$ $3$ seeds). Using SKU-clustered statistics with Holm--Bonferroni correction, no single policy dominates all objectives: \texttt{ROP\_Matched\_Action} achieves the highest reward ($-3{,}379.46$ cost units) and lowest total cost ($3{,}620.84$), a lead-time-trained 4D DDQN ablation achieves the highest unit fill rate ($95.11\%$), and the 8D Lead-Time DDQN achieves the highest inventory turnover ($17.95$) and lowest monthly holding cost ($359.23$ cost units/month), reducing holding cost by $80\%$ relative to the 4D ablation ($1{,}789.35$) at a $7.88$ percentage-point fill-rate trade-off. Finally, we demonstrate end-to-end PO lifecycle persistence, idempotent API execution, and atomic inventory updates in an isolated SQLite environment.
+\keywords{Inventory Optimization \and Demand Forecasting \and Double Deep Q-Network \and Supplier Lead Time \and Reinforcement Learning \and Purchase-Order Pipeline.}
+\end{abstract}
+
+\section{Introduction}
+Managing multi-SKU retail inventory requires balancing service availability against holding overhead under intermittent demand and delayed supplier deliveries~\cite{silver2016inventory,lee1997bullwhip}. Classical heuristics such as Reorder Point (ROP) and $(s,S)$ policies rely on stationary demand assumptions, whereas forecasting-only machine learning pipelines omit sequential order-pipeline dynamics.
+
+This work presents \textbf{BizChainConnect}, an integrated forecasting, reinforcement learning (RL), and simulated purchase-order (PO) decision-support system. Rather than claiming universal superiority for a single algorithm, we contribute: (1) a leak-free, chronologically purged 27-feature forecasting pipeline with honest baseline benchmarking against Ridge, Random Forest, and Moving Average; (2) a lead-time-aware 8D Double DQN formulation with historical demand replay and an 8D-vs.-4D ablation; (3) a SKU-clustered paired evaluation of seven continuous and action-matched policies across deterministic and variable lead-time regimes; and (4) a database-backed simulated PO lifecycle integrated with FastAPI and Streamlit.
+
+\section{Dataset, Preprocessing, and Forecasting Methodology}
+\subsection{Dataset and Leakage-Free Feature Engineering}
+We use transaction records from the Brazilian Olist e-commerce dataset aggregated into a dense daily grid of $53$ product-category SKUs over $597$ days ($2017\text{-}01\text{-}05$ to $2018\text{-}08\text{-}24$; $31{,}641$ rows; $44.29\%$ zero-demand days). Supplier lead times ($7$--$19$ days, mean $10.19$, std $6.31$--$10.0$) are loaded from \texttt{data/lead\_times.csv}.
+
+Every row at prediction origin $t$ uses a canonical 27-feature vector $\mathbf{x}_t \in \mathbb{R}^{27}$ computed strictly within each SKU using past-only ($\le t-1$) observations via \texttt{shift(1)} before rolling/EMA transforms: \texttt{sku\_id}, lags (\texttt{lag\_1}, \texttt{lag\_7}, \texttt{lag\_14}, \texttt{lag\_21}, \texttt{lag\_28}), rolling means (\texttt{roll\_3\_mean}, \texttt{roll\_7\_mean}, \texttt{roll\_14\_mean}, \texttt{roll\_28\_mean}), rolling standard deviations (\texttt{roll\_3\_std}, \texttt{roll\_7\_std}, \texttt{roll\_14\_std}), EMAs (\texttt{ema\_7}, \texttt{ema\_14}, \texttt{ema\_28}), financial/ratio terms (\texttt{revenue\_lag\_1}, \texttt{price\_ratio}, \texttt{vol\_ratio}, \texttt{trend\_ratio\_7\_28}, \texttt{diff\_7\_14}, \texttt{diff\_1}), and calendar features (\texttt{dow\_sin}, \texttt{dow\_cos}, \texttt{month}, \texttt{day}, \texttt{weekend}). The supervised target is the 7-day future average daily demand within each SKU:
+\begin{equation}
+y_t = \frac{1}{7}\sum_{k=1}^{7} \text{qty}_{t+k} \quad (\text{units/day}).
+\end{equation}
+
+\subsection{Chronological Split and Forecasting Benchmark}
+After dropping initial 28-day lag and final 7-day target boundary NaNs ($29{,}786$ rows), we enforce a strict chronological split with a 7-day purge/embargo: Train ($2017\text{-}02\text{-}02$ to $2018\text{-}04\text{-}20$, $23{,}479$ rows), Validation ($2018\text{-}04\text{-}28$ to $2018\text{-}06\text{-}15$, $2{,}597$ rows), and Holdout Test ($2018\text{-}06\text{-}23$ to $2018\text{-}08\text{-}17$, $2{,}968$ rows $= 53 \times 56$ days).
+
+Table~\ref{tab:forecast} reports holdout results. Earlier exploratory runs in the repository reported $98.45\%$ accuracy ($100-\text{wMAPE}$) and $R^2=0.9765$ due to filtering ($\text{target\_7} > 12$), random shuffling, and in-sample evaluation; we retain those only as historical context and adopt the leak-free chronological benchmark as authoritative. On the chronological holdout, Ridge regression ($\alpha=0.1$) achieved the lowest error ($\text{RMSE}=2.1520$, $R^2=0.9041$), while the 3-seed XGBoost ensemble (\texttt{reg:squarederror} on $\log(1+y_t)$, seeds $\{42,123,456\}$, \texttt{max\_depth}=5) achieved $\text{RMSE}=2.5391$, $R^2=0.8664$, $\text{wMAPE}=28.15\%$ (wMAPE-derived proxy $100-\text{wMAPE}=71.85\%$), and is retained as the modular downstream interface.
+
+\begin{table}[t]
+\centering
+\caption{Chronological holdout forecasting comparison ($2018\text{-}06\text{-}23$ to $2018\text{-}08\text{-}17$, $n=2{,}968$).}
+\label{tab:forecast}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{wMAPE (\%)} & \textbf{$100-\text{wMAPE}$} \\
+\midrule
+Moving Average (7d) & 1.3607 & 2.4663 & 0.8740 & 28.68 & 71.32 \\
+\textbf{Ridge Regression ($\alpha=0.1$)} & \textbf{1.2175} & \textbf{2.1520} & \textbf{0.9041} & \textbf{25.66} & \textbf{74.34} \\
+Random Forest (200 trees) & 1.3235 & 2.4621 & 0.8744 & 27.90 & 72.10 \\
+XGBoost (\texttt{squarederror}, $\log1p$) & 1.3353 & 2.5391 & 0.8664 & 28.15 & 71.85 \\
+XGBoost (\texttt{tweedie}, $p=1.2$) & 1.3552 & 2.5751 & 0.8626 & 28.56 & 71.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reinforcement Learning and Baseline Policies}
+\subsection{Canonical 4D DDQN Baseline vs. 8D Lead-Time DDQN}
+Both agents use a 2-hidden-layer MLP ($128 \to 128$, ReLU) with discrete actions $\mathcal{A}=\{0,1,2,3,4,5\} \mapsto \{0,10,20,30,40,50\}$ units, Smooth L1 loss, Adam ($\text{lr}=5\times 10^{-4}$), $\gamma=0.95$, Polyak target updates ($\tau=0.005$), and the Double DQN target~\cite{vanhasselt2016deep}:
+\begin{equation}
+Y_t = r_t + \gamma (1 - \text{done}_t)\, Q\Big(s_{t+1}, \arg\max_{a'} Q(s_{t+1}, a'; \theta); \theta^-\Big).
+\end{equation}
+The Phase 2 baseline (\texttt{ddqn\_baseline\_v2.pt}, 120 episodes) uses a 4D state $[I_t, \hat{y}_t, \sigma_t, \text{sku\_norm}]$ in a 0-day lead-time Gaussian simulator. The Phase 3 model (\texttt{ddqn\_leadtime\_v1.pt}, 150 episodes) operates in \texttt{LeadTimeInventoryEnv} using contiguous historical demand replay ($\le 2018\text{-}04\text{-}20$) and an 8D normalized state:
+\begin{equation}
+s_t = \big[\tfrac{I_t}{200}, \tfrac{\hat{y}_t}{50}, \tfrac{\sigma_t}{25}, \tfrac{Q_{1\text{--}7}}{200}, \tfrac{Q_{8\text{--}14}}{200}, \tfrac{Q_{15+}}{200}, \tfrac{L_{\text{sku}}}{30}, \text{sku\_norm}\big] \in [0,1]^8,
+\end{equation}
+where $Q_{1\text{--}7}, Q_{8\text{--}14}, Q_{15+}$ aggregate outstanding orders by remaining lead time. Daily transitions enforce capacity $I^{\max}=200$ via $Q^{\text{order}}_t = \min(10a_t, \max(0, 200 - \text{IP}_t))$ with $\text{IP}_t = I_t + \text{InTransit}_t - \text{Reserved}_t$, and uncalibrated simulation reward:
+\begin{equation}
+r_t = 1.0 \cdot \text{sales}_t - 0.5 \cdot I_{t}^{\text{end}} - 50.0 \cdot \text{unmet\_demand}_t.
+\end{equation}
+To separate training-environment effects from 8D pipeline visibility, we also evaluate a separate 4D ablation (\texttt{ddqn\_4d\_leadtime\_ablation\_v1.pt}) trained in \texttt{LeadTimeInventoryEnv} without transit buckets.
+
+\subsection{Classical and Matched-Action Baselines}
+We compare against continuous \texttt{Rule-Based ROP} ($\text{ROP} = \min(200, \hat{y}_t L + \max(5, 7\hat{y}_t))$, target $S = \min(200, \text{ROP} + 14\hat{y}_t)$), continuous $(s,S)$ parameterized strictly on Train ($s = \min(190, \mu_{\text{tr}}L + 1.65\sigma_{\text{tr}}\sqrt{L})$, $S = \min(200, s + \max(10, 14\mu_{\text{tr}}))$), and quantized variants \texttt{ROP\_Matched\_Action} and \texttt{SS\_Matched\_Action} mapped to the nearest feasible action in $\{0,10,20,30,40,50\}$.
+
+\section{Experimental Results and Statistical Analysis}
+Because inventory simulation uses causal features $\mathbf{x}_t$ and daily demand $\text{qty}_t$ without requiring $y_t$, the untouched holdout spans $63$ continuous days ($2018\text{-}06\text{-}23$ to $2018\text{-}08\text{-}24$, $3{,}339$ rows) across all $53$ SKUs and $3$ seeds ($\{101,202,303\}$; $159$ paired episodes/policy). Outcomes are aggregated to $n=53$ SKU-level paired means for cluster bootstrap ($10{,}000$ replicates, seed $42$), Wilcoxon signed-rank tests with Holm--Bonferroni correction, and paired permutation tests.
+
+\begin{table}[t]
+\centering
+\caption{Deterministic mean lead-time holdout results ($n=53$ SKU clusters, 63 days; costs in uncalibrated simulation cost units).}
+\label{tab:det_policy}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Policy} & \textbf{Fill (\%)} & \textbf{Stk/mo} & \textbf{Turn.} & \textbf{Hold/mo} & \textbf{Total Cost} & \textbf{Reward} \\
+\midrule
+Rule-Based ROP (Cont.) & 94.21 & 2.21 & 7.67 & 535.23 & 3,634.36 & -3,391.02 \\
+\textbf{ROP\_Matched\_Action} & 94.01 & 2.17 & 9.02 & 482.22 & \textbf{3,620.84} & \textbf{-3,379.46} \\
+(s, S) Policy (Cont.) & 86.65 & 3.80 & 8.85 & 422.53 & 4,699.26 & -4,481.96 \\
+SS\_Matched\_Action & 86.15 & 3.93 & 10.43 & 372.06 & 4,746.42 & -4,532.18 \\
+Original DDQN 4D & 86.22 & 3.88 & 8.34 & 863.62 & 5,564.54 & -5,346.01 \\
+\textbf{LT-DDQN 4D Ablation} & \textbf{95.11} & \textbf{2.07} & 6.80 & 1,789.35 & 6,256.38 & -6,012.81 \\
+\textbf{Lead-Time DDQN (8D)} & 87.22 & 4.26 & \textbf{17.95} & \textbf{359.23} & 4,920.10 & -4,709.87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Parametric variable lead-time sensitivity results ($n=53$ SKU clusters, 63 days).}
+\label{tab:var_policy}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Policy} & \textbf{Fill (\%)} & \textbf{Stk/mo} & \textbf{Turn.} & \textbf{Hold/mo} & \textbf{Total Cost} & \textbf{Reward} \\
+\midrule
+Rule-Based ROP (Cont.) & 90.60 & 2.75 & 6.42 & 539.57 & 4,167.36 & -3,934.50 \\
+\textbf{ROP\_Matched\_Action} & 91.59 & 2.51 & 8.28 & 476.04 & \textbf{3,865.09} & \textbf{-3,628.85} \\
+(s, S) Policy (Cont.) & 82.67 & 4.62 & 7.27 & 446.29 & 5,253.25 & -5,046.02 \\
+SS\_Matched\_Action & 83.10 & 4.42 & 9.77 & 384.37 & 4,956.55 & -4,745.99 \\
+Original DDQN 4D & 92.44 & 2.24 & 7.96 & 723.14 & 4,378.34 & -4,141.99 \\
+\textbf{LT-DDQN 4D Ablation} & \textbf{96.06} & \textbf{1.43} & 6.25 & 1,637.88 & 5,771.00 & -5,524.08 \\
+\textbf{Lead-Time DDQN (8D)} & 90.22 & 3.21 & \textbf{14.22} & \textbf{337.04} & 4,509.35 & -4,291.84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under deterministic lead times (Table~\ref{tab:det_policy}), \texttt{Lead-Time DDQN (8D)} cuts monthly holding cost by $80\%$ relative to \texttt{LT-DDQN 4D Ablation} ($359.23$ vs.\ $1{,}789.35$) and improves total reward by $+1{,}302.94$ (paired permutation $p=0.0265$, Wilcoxon $p_{\text{Holm}}=0.0018$), while trading $7.88$ percentage points of unit fill rate ($87.22\%$ vs.\ $95.11\%$, $p_{\text{Holm}}=8.24\times 10^{-8}$). Compared with \texttt{Original DDQN 4D}, 8D achieves higher mean reward ($+636.14$, Wilcoxon $p_{\text{Holm}}=0.00011$), though the cluster-bootstrap 95\% CI ($[-124.06, +1259.09]$) and mean permutation test ($p=0.0841$) include zero due to outlier high-demand SKUs. \texttt{ROP\_Matched\_Action} achieves the best total cost ($3{,}620.84$) and reward ($-3{,}379.46$), significantly outperforming 8D DDQN ($p_{\text{Holm}}=6.8\times 10^{-6}$).
+
+\section{Live Simulated Purchase-Order Pipeline and Limitations}
+BizChainConnect operationalizes live 8D inference over a SQLite-backed simulated PO lifecycle (\texttt{purchase\_orders} table) via FastAPI and Streamlit. Requests to \texttt{POST /purchase-orders} enforce SKU validity, positive quantities, idempotency keys (\texttt{409} on payload conflict), and capacity ($\text{IP} + q \le 200$). Atomic receipts (\texttt{POST /purchase-orders/\{id\}/receive}) increment \texttt{on\_hand} once without silent truncation. Read-only \texttt{GET /reorder/\{sku\}} previews aggregate outstanding POs into $1$--$7$, $8$--$14$, and $15+$ day buckets, while zero-day due orders are routed to \texttt{due\_for\_delivery\_qty} and processed before live 8D state construction.
+
+Key limitations include: (i) 53 category-level SKUs from one historical marketplace; (ii) Ridge outperforming XGBoost on the chronological holdout; (iii) parametric Normal lead-time noise due to missing raw supplier timestamps; (iv) uncalibrated simulation cost units; and (v) simulated internal POs rather than live ERP integration.
+
+\begin{thebibliography}{10}
+\bibitem{silver2016inventory}
+Silver, E.A., Pyke, D.F., Thomas, D.J.: Inventory and Production Management in Supply Chains. 4th edn. CRC Press (2016)
+\bibitem{lee1997bullwhip}
+Lee, H.L., Padmanabhan, V., Whang, S.: Information distortion in a supply chain: The bullwhip effect. Management Science 43(4), 546--558 (1997)
+\bibitem{chen2016xgboost}
+Chen, T., Guestrin, C.: XGBoost: A scalable tree boosting system. In: Proc. 22nd ACM SIGKDD, pp. 785--794 (2016)
+\bibitem{vanhasselt2016deep}
+van Hasselt, H., Guez, A., Silver, D.: Deep reinforcement learning with double Q-learning. In: Proc. AAAI, pp. 2094--2100 (2016)
+\bibitem{mnih2015human}
+Mnih, V., et al.: Human-level control through deep reinforcement learning. Nature 518(7540), 529--533 (2015)
+\bibitem{holm1979simple}
+Holm, S.: A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6(2), 65--70 (1979)
+\end{thebibliography}
+
+\end{document}

@@ -32,12 +32,18 @@ st.sidebar.markdown("### 🧠 Replenishment Engine")
 policy_choice = st.sidebar.radio(
     "Active Policy",
     [
-        "Option B: Double Deep Q-Network (Double DQN - Main)",
+        "Option C: Lead-Time Double DQN (8D + Live PO Pipeline)",
+        "Option B: Double Deep Q-Network (4D Baseline)",
         "Option A: Rule-Based ROP (Heuristic Fallback)",
     ],
     index=0
 )
-active_policy = "Double DQN" if "Option B" in policy_choice else "RULE"
+if "Option C" in policy_choice:
+    active_policy = "DDQN_LEADTIME"
+elif "Option B" in policy_choice:
+    active_policy = "Double DQN"
+else:
+    active_policy = "RULE"
 
 st.sidebar.markdown("---")
 # ---------------- Navigation ----------------
@@ -230,13 +236,39 @@ elif page == "Product Predictions":
 
                 st.info(f"**Policy Reason:** {rdata.get('recommendation_reason')}")
 
-                if "Option B" in policy_choice and rdata.get("q_values"):
-                    with st.expander("🧠 Double Deep Q-Network (Double DQN) Internal Q-Values (Actions 0 - 5)"):
+                if active_policy == "DDQN_LEADTIME":
+                    st.markdown("#### 🚚 In-Transit Pipeline & Inventory Position")
+                    p1, p2, p3, p4, p5 = st.columns(5)
+                    p1.metric("Inventory Position", f"{rdata.get('inventory_position', 0)} u")
+                    p2.metric("Outstanding POs", f"{rdata.get('outstanding_order_qty', 0)} u")
+                    p3.metric("Due 1–7d", f"{rdata.get('in_transit_1_7', 0)} u")
+                    p4.metric("Due 8–14d", f"{rdata.get('in_transit_8_14', 0)} u")
+                    p5.metric("Due 15+d", f"{rdata.get('in_transit_15_plus', 0)} u")
+
+                if ("Option B" in policy_choice or "Option C" in policy_choice) and rdata.get("q_values"):
+                    with st.expander("🧠 Double Deep Q-Network Internal Q-Values (Actions 0 - 5)"):
                         q_df = pd.DataFrame({
                             "Action": [f"Action {i} ({i*10} units)" for i in range(len(rdata["q_values"]))],
                             "Q-Value": rdata["q_values"]
                         })
                         st.table(q_df)
+
+                st.divider()
+                st.subheader("🧾 Simulated Purchase Orders")
+                try:
+                    with st.spinner("Loading purchase orders..."):
+                        po_resp = requests.get(f"{API_URL}/purchase-orders?sku={sku}", timeout=5)
+                    if po_resp.status_code == 200:
+                        po_list = po_resp.json()
+                        if po_list:
+                            po_df = pd.DataFrame(po_list)[["order_id", "sku", "qty", "lead_time_days", "status", "created_at", "expected_delivery_at", "received_at"]]
+                            st.dataframe(po_df, width='stretch')
+                        else:
+                            st.info("No purchase orders recorded for this SKU yet.")
+                    else:
+                        st.error(f"Could not load purchase orders (HTTP {po_resp.status_code}).")
+                except Exception as po_err:
+                    st.error(f"Purchase order API error: {po_err}")
             else:
                 st.warning("Reorder details not available.")
         except Exception as e:

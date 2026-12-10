@@ -17,6 +17,8 @@ from src.feature_engineering import (
     engineer_features,
     model_matrix,
 )
+from src.purchase_order_service import MAX_INVENTORY, calculate_transit_buckets
+from src.rl_leadtime_env import load_rl_config
 from src.sku_encoder import load_sku_map
 from src.xgb_forecast import cached_predict_demand, get_model_metadata, load_models
 
@@ -25,6 +27,8 @@ DAILY_FEATURE_FILE = BASE_DIR / "data" / "features" / "features_daily_by_sku.csv
 PRODUCT_FILE = BASE_DIR / "data" / "product_master.csv"
 DDQN_MODEL_FILE = BASE_DIR / "models" / "ddqn_baseline_v2.pt"
 DDQN_META_FILE = BASE_DIR / "models" / "ddqn_baseline_v2.json"
+DDQN_LEADTIME_MODEL_FILE = BASE_DIR / "models" / "ddqn_leadtime_v1.pt"
+DDQN_LEADTIME_META_FILE = BASE_DIR / "models" / "ddqn_leadtime_v1.json"
 
 SAFETY_DAYS = 7
 MIN_SAFETY_STOCK = 50
@@ -89,12 +93,20 @@ def get_ddqn_metadata() -> dict:
     return {}
 
 
-@lru_cache(maxsize=4)
-def get_dqn_status(checkpoint_path: str | None = None) -> dict:
-    """Load the canonical 4D DDQN model strictly and report explicit status."""
-    target = Path(checkpoint_path) if checkpoint_path else DDQN_MODEL_FILE
-    meta = get_ddqn_metadata()
-    version = meta.get("model_version", "ddqn_baseline_v2") if target == DDQN_MODEL_FILE else target.stem
+@lru_cache(maxsize=8)
+def get_dqn_status(checkpoint_path: str | None = None, state_dim: int = 4) -> dict:
+    """Load the canonical 4D or 8D DDQN model strictly and report explicit status."""
+    if checkpoint_path is not None:
+        target = Path(checkpoint_path)
+        version = target.stem
+    elif state_dim == 8:
+        target = DDQN_LEADTIME_MODEL_FILE
+        meta = json.load(open(DDQN_LEADTIME_META_FILE, "r", encoding="utf-8")) if DDQN_LEADTIME_META_FILE.exists() else {}
+        version = meta.get("model_version", "ddqn_leadtime_v1")
+    else:
+        target = DDQN_MODEL_FILE
+        meta = get_ddqn_metadata()
+        version = meta.get("model_version", "ddqn_baseline_v2")
 
     if not target.exists():
         return {
@@ -107,7 +119,7 @@ def get_dqn_status(checkpoint_path: str | None = None) -> dict:
         }
 
     try:
-        model = load_ddqn_checkpoint(target, state_dim=4, action_dim=6, device="cpu")
+        model = load_ddqn_checkpoint(target, state_dim=state_dim, action_dim=6, device="cpu")
         return {
             "status": "loaded",
             "model_loaded": True,
@@ -292,6 +304,165 @@ def rule_based_reorder_decision(available: float, forecast: float, lead_time_day
     }
 
 
+def build_leadtime_rl_state(
+    sku: str,
+    on_hand: float,
+    forecast: float,
+    lead_time_days: int = 7,
+    demand_std: float | None = None,
+    in_transit_1_7: float = 0.0,
+    in_transit_8_14: float = 0.0,
+    in_transit_15_plus: float = 0.0,
+) -> np.ndarray:
+    """Construct the 8D Lead-Time-Aware DDQN state vector."""
+    norm = load_rl_config()["state_normalization"]
+    sku_to_id, max_sku_id = get_sku_map_info()
+    std_val = float(demand_std) if demand_std is not None else float(recent_demand_std().get(sku, 0.0))
+    sku_norm = float(sku_to_id.get(sku, 0) / max_sku_id)
+    return np.array(
+        [
+            np.clip(float(on_hand) / float(norm["on_hand_scale"]), 0.0, 1.0),
+            np.clip(float(forecast) / float(norm["forecast_scale"]), 0.0, 1.0),
+            np.clip(std_val / float(norm["demand_std_scale"]), 0.0, 1.0),
+            np.clip(float(in_transit_1_7) / float(norm["in_transit_scale"]), 0.0, 1.0),
+            np.clip(float(in_transit_8_14) / float(norm["in_transit_scale"]), 0.0, 1.0),
+            np.clip(float(in_transit_15_plus) / float(norm["in_transit_scale"]), 0.0, 1.0),
+            np.clip(float(lead_time_days) / float(norm["lead_time_scale"]), 0.0, 1.0),
+            np.clip(sku_norm, 0.0, 1.0),
+        ],
+        dtype=np.float32,
+    )
+
+
+def leadtime_ddqn_reorder_decision(
+    sku: str,
+    available: float,
+    forecast: float,
+    lead_time_days: int = 7,
+    demand_std: float | None = None,
+    checkpoint_path: str | None = None,
+    allow_fallback: bool = True,
+    as_of_date: str | None = None,
+) -> dict:
+    """Evaluate replenishment via 8D Lead-Time-Aware Double DQN using live PO transit buckets."""
+    status_info = get_dqn_status(checkpoint_path, state_dim=8)
+    dqn_model = status_info["model"]
+
+    transit = calculate_transit_buckets(sku, as_of_date=as_of_date)
+    outstanding_qty = int(transit["outstanding_order_qty"])
+    inv_pos = int(available) + outstanding_qty
+    available_capacity = max(0, MAX_INVENTORY - inv_pos)
+
+    safety_stock = max(MIN_SAFETY_STOCK, forecast * SAFETY_DAYS)
+    reorder_point = forecast * lead_time_days + safety_stock
+    days_of_supply = round(available / forecast, 1) if forecast > 0 else 999.0
+    inv_status = stock_status(available)
+    std_val = float(demand_std) if demand_std is not None else float(recent_demand_std().get(sku, 0.0))
+
+    common_pipeline_fields = {
+        "demand_std": round(std_val, 4),
+        "outstanding_order_qty": outstanding_qty,
+        "due_for_delivery_qty": transit["due_for_delivery_qty"],
+        "in_transit_1_7": transit["in_transit_1_7"],
+        "in_transit_8_14": transit["in_transit_8_14"],
+        "in_transit_15_plus": transit["in_transit_15_plus"],
+        "inventory_position": inv_pos,
+        "available_capacity": available_capacity,
+    }
+
+    if dqn_model is None:
+        if not allow_fallback:
+            raise RuntimeError(status_info["error"] or "Lead-time DDQN model unavailable")
+        fb = rule_based_reorder_decision(available, forecast, lead_time_days)
+        fb["suggested_order_qty"] = min(int(fb["suggested_order_qty"]), available_capacity)
+        fb.update({
+            "requested_policy": "DDQN_LEADTIME",
+            "policy": "Rule-Based Fallback",
+            "decision_source": "Rule-Based Fallback",
+            "model_version": None,
+            "model_loaded": False,
+            "fallback_used": True,
+            "fallback_reason": f"{status_info['status']}: {status_info['error']}",
+            "dqn_action": None,
+            "q_values": None,
+            "state_8d": None,
+            **common_pipeline_fields,
+        })
+        return fb
+
+    try:
+        import torch
+
+        state_np = build_leadtime_rl_state(
+            sku,
+            available,
+            forecast,
+            lead_time_days=lead_time_days,
+            demand_std=std_val,
+            in_transit_1_7=transit["in_transit_1_7"],
+            in_transit_8_14=transit["in_transit_8_14"],
+            in_transit_15_plus=transit["in_transit_15_plus"],
+        )
+        if state_np.shape != (8,) or not np.isfinite(state_np).all():
+            raise ValueError(f"Invalid 8D state vector: shape={state_np.shape}, values={state_np}")
+
+        state = torch.FloatTensor(state_np).unsqueeze(0)
+        with torch.no_grad():
+            q_vals = dqn_model(state)
+            action = int(torch.argmax(q_vals).item())
+            if action < 0 or action > 5:
+                raise ValueError(f"Invalid DDQN action index {action}; expected 0..5")
+            q_list = [round(float(q), 2) for q in q_vals[0].tolist()]
+
+        raw_suggested = int(action * 10)
+        suggested = int(min(raw_suggested, available_capacity))
+        act_str = "REORDER" if suggested > 0 else "OK"
+        reason = (
+            f"Lead-Time DDQN Policy {'REORDER' if suggested > 0 else 'HOLD'}: "
+            f"Action {action} ({suggested}u, raw={raw_suggested}u, cap={available_capacity}u), "
+            f"LT={lead_time_days}d, InTransit={outstanding_qty}u, Q={max(q_list):.2f}"
+        )
+
+        return {
+            "reorder_point": round(reorder_point, 2),
+            "suggested_order_qty": suggested,
+            "days_of_supply": days_of_supply,
+            "action": act_str,
+            "stock_status": inv_status,
+            "requested_policy": "DDQN_LEADTIME",
+            "policy": "Lead-Time Double DQN",
+            "decision_source": "Lead-Time Double DQN",
+            "model_version": status_info["model_version"],
+            "model_loaded": True,
+            "fallback_used": False,
+            "fallback_reason": None,
+            "dqn_action": action,
+            "q_values": q_list,
+            "state_8d": [round(float(v), 6) for v in state_np.tolist()],
+            "recommendation_reason": reason,
+            **common_pipeline_fields,
+        }
+    except Exception as exc:
+        if not allow_fallback:
+            raise RuntimeError(f"Lead-time DDQN inference_error: {exc}") from exc
+        fb = rule_based_reorder_decision(available, forecast, lead_time_days)
+        fb["suggested_order_qty"] = min(int(fb["suggested_order_qty"]), available_capacity)
+        fb.update({
+            "requested_policy": "DDQN_LEADTIME",
+            "policy": "Rule-Based Fallback",
+            "decision_source": "Rule-Based Fallback",
+            "model_version": status_info["model_version"],
+            "model_loaded": status_info["model_loaded"],
+            "fallback_used": True,
+            "fallback_reason": f"inference_error: {exc}",
+            "dqn_action": None,
+            "q_values": None,
+            "state_8d": None,
+            **common_pipeline_fields,
+        })
+        return fb
+
+
 def reorder_decision(
     available: float,
     forecast: float,
@@ -299,10 +470,15 @@ def reorder_decision(
     sku: str | None = None,
     policy: str = "Double DQN",
     allow_fallback: bool = True,
+    as_of_date: str | None = None,
 ) -> dict:
-    """Apply the reorder policy (Double DQN by default, or RULE)."""
+    """Apply the reorder policy (Double DQN baseline, Lead-Time Double DQN, or RULE)."""
     policy_str = str(policy.default) if hasattr(policy, "default") else (str(policy) if policy is not None else "Double DQN")
     p = policy_str.upper()
+    if p in ("DDQN_LEADTIME", "LEADTIME_DDQN", "LEADTIME") and sku is not None:
+        return leadtime_ddqn_reorder_decision(
+            sku, available, forecast, lead_time_days, allow_fallback=allow_fallback, as_of_date=as_of_date
+        )
     if p in ("DQN", "DDQN", "DOUBLE_DQN", "DOUBLE DQN") and sku is not None:
         return dqn_reorder_decision(
             sku, available, forecast, lead_time_days, allow_fallback=allow_fallback
@@ -314,6 +490,7 @@ def build_summary(
     inventory_rows: dict[str, dict],
     feature_df: pd.DataFrame,
     policy: str = "DQN",
+    as_of_date: str | None = None,
 ) -> list[dict]:
     """Assemble the per-SKU summary the dashboard renders."""
     lead = lead_times()
@@ -331,7 +508,9 @@ def build_summary(
         available = max(0.0, on_hand - reserved)
         lead_time = lead.get(sku, 7)
 
-        decision = reorder_decision(available, float(forecast), lead_time, sku=sku, policy=policy)
+        decision = reorder_decision(
+            available, float(forecast), lead_time, sku=sku, policy=policy, as_of_date=as_of_date
+        )
 
         rows.append({
             "sku": sku,

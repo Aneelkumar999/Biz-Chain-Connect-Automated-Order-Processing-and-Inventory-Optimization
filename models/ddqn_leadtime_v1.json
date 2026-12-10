@@ -1,0 +1,106 @@
+{
+  "model_version": "ddqn_leadtime_v1",
+  "checkpoint_file": "models/ddqn_leadtime_v1.pt",
+  "training_log_file": "metrics/phase3_ddqn_leadtime_training_log.csv",
+  "algorithm": "Double Deep Q-Network (Lead-Time-Aware)",
+  "architecture": "MLP(8 -> 128 -> ReLU -> 128 -> ReLU -> 6)",
+  "state_dimension": 8,
+  "state_feature_names": [
+    "on_hand_norm",
+    "forecast_norm",
+    "demand_std_norm",
+    "in_transit_1_7_norm",
+    "in_transit_8_14_norm",
+    "in_transit_15_plus_norm",
+    "lead_time_norm",
+    "sku_norm"
+  ],
+  "state_feature_order": {
+    "on_hand_norm": 0,
+    "forecast_norm": 1,
+    "demand_std_norm": 2,
+    "in_transit_1_7_norm": 3,
+    "in_transit_8_14_norm": 4,
+    "in_transit_15_plus_norm": 5,
+    "lead_time_norm": 6,
+    "sku_norm": 7
+  },
+  "action_dimension": 6,
+  "action_mapping": {
+    "0": 0,
+    "1": 10,
+    "2": 20,
+    "3": 30,
+    "4": 40,
+    "5": 50
+  },
+  "normalization": {
+    "on_hand_scale": 200.0,
+    "forecast_scale": 50.0,
+    "demand_std_scale": 25.0,
+    "in_transit_scale": 200.0,
+    "lead_time_scale": 30.0
+  },
+  "lead_time_assumptions": {
+    "source_file": "data/lead_times.csv",
+    "min_lead_time_days": 1,
+    "variable_distribution_assumption": "Parametric truncated Normal N(lead_time_days, lead_time_std) rounded and clamped >= 1 when variable_lead_time=True; raw supplier delivery timestamps are unavailable."
+  },
+  "demand_generation_methodology": "Contiguous historical demand replay from data/features/features_daily_by_sku.csv using strict chronological splits (train <= 2018-04-20, val 2018-04-28..2018-06-15).",
+  "reward_parameters": {
+    "unit_sales_reward": 1.0,
+    "holding_cost_per_unit": 0.5,
+    "stockout_penalty_per_unit": 50.0,
+    "ordering_cost_per_order": 0.0,
+    "reward_scale": 1.0,
+    "notes": "Retains documented historical InventoryEnv cost parameters (sales - 0.5*on_hand - 50*unmet_demand) with zero invented ordering fee."
+  },
+  "training_configuration": {
+    "lr": 0.0005,
+    "gamma": 0.95,
+    "batch_size": 64,
+    "min_replay_size": 300,
+    "tau": 0.005,
+    "memory_maxlen": 30000,
+    "epsilon_start": 1.0,
+    "epsilon_decay": 0.985,
+    "epsilon_min": 0.05,
+    "loss_fn": "SmoothL1Loss",
+    "optimizer": "Adam",
+    "grad_clip_norm": 10.0,
+    "episode_horizon_days": 90
+  },
+  "random_seeds": {
+    "python": 42,
+    "numpy": 42,
+    "torch": 42,
+    "val_base_seed": 5000
+  },
+  "training_period": {
+    "start": "2017-02-02",
+    "end": "2018-04-20"
+  },
+  "validation_period": {
+    "start": "2018-04-28",
+    "end": "2018-06-15"
+  },
+  "training_episode_count": 150,
+  "best_checkpoint_episode": 150,
+  "evaluation_methodology": "Greedy 20-episode validation replay (deterministic mean LT and parametric variable LT).",
+  "validation_metrics_deterministic_lt": {
+    "reward": -2930.7,
+    "stockouts_per_month": 3.1531,
+    "turnover": 6.1309,
+    "holding_cost_k_per_month": 0.4128,
+    "unit_fill_rate_pct": 88.47
+  },
+  "validation_metrics_variable_lt": {
+    "reward": -2761.0,
+    "stockouts_per_month": 2.8469,
+    "turnover": 6.7839,
+    "holding_cost_k_per_month": 0.3995,
+    "unit_fill_rate_pct": 90.79
+  },
+  "forecast_model_version": "xgb_model_v2 (2.0.0)",
+  "training_date": "2026-12-10T15:29:36.359499+00:00"
+}

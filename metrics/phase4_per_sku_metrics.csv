@@ -1,0 +1,372 @@
+lt_regime,sku,policy,unit_fill_rate_pct,total_inventory_cost,total_reward,cycle_service_level_pct,stockouts_per_month,unmet_demand,inventory_turnover,avg_inventory,monthly_holding_cost
+deterministic_mean_lt,agro_industria_e_comercio,"(s, S) Policy",88.6667,837.6667,-793.3333,95.2381,1.4286,5.6667,3.2433,17.5979,263.9683
+deterministic_mean_lt,agro_industria_e_comercio,DDQN 4D Ablation (LT-Trained),100.0,4800.6667,-4750.6667,100.0,0.0,0.0,0.3281,152.4021,2286.0317
+deterministic_mean_lt,agro_industria_e_comercio,DDQN Baseline (4D),88.0,2156.5,-2112.5,95.2381,1.4286,6.0,0.9009,58.9365,884.0476
+deterministic_mean_lt,agro_industria_e_comercio,Lead-Time DDQN (8D),84.0,974.5,-932.5,94.1799,1.746,8.0,2.8733,18.2381,273.5714
+deterministic_mean_lt,agro_industria_e_comercio,ROP_Matched_Action,91.3333,875.1667,-829.5,96.8254,0.9524,4.3333,2.5093,20.9048,313.5714
+deterministic_mean_lt,agro_industria_e_comercio,Rule-Based ROP,91.3333,865.3333,-819.6667,96.8254,0.9524,4.3333,2.6202,20.5926,308.8889
+deterministic_mean_lt,agro_industria_e_comercio,SS_Matched_Action,86.0,885.1667,-842.1667,94.1799,1.746,7.0,3.4,16.9894,254.8413
+deterministic_mean_lt,alimentos,"(s, S) Policy",51.5152,4604.1667,-4513.5,66.6667,10.0,85.3333,9.3227,10.7143,160.7143
+deterministic_mean_lt,alimentos,DDQN 4D Ablation (LT-Trained),100.0,4767.3333,-4591.3333,100.0,0.0,0.0,1.163,151.3439,2270.1587
+deterministic_mean_lt,alimentos,DDQN Baseline (4D),93.75,2827.1667,-2662.1667,93.6508,1.9048,11.0,2.2847,72.291,1084.3651
+deterministic_mean_lt,alimentos,Lead-Time DDQN (8D),72.3485,2832.8333,-2705.5,77.2487,6.8254,48.6667,10.9879,12.6825,190.2381
+deterministic_mean_lt,alimentos,ROP_Matched_Action,99.8106,740.3333,-564.6667,99.4709,0.1587,0.3333,7.7465,22.9735,344.6032
+deterministic_mean_lt,alimentos,Rule-Based ROP,99.8106,706.5,-530.8333,99.4709,0.1587,0.3333,8.1556,21.8995,328.4921
+deterministic_mean_lt,alimentos,SS_Matched_Action,50.3788,4707.3333,-4618.6667,65.0794,10.4762,87.3333,8.916,10.8148,162.2222
+deterministic_mean_lt,alimentos_bebidas,"(s, S) Policy",98.3333,570.3333,-531.0,98.9418,0.3175,0.6667,2.5156,17.0476,255.7143
+deterministic_mean_lt,alimentos_bebidas,DDQN 4D Ablation (LT-Trained),100.0,5030.8333,-4990.8333,100.0,0.0,0.0,0.2505,159.709,2395.6349
+deterministic_mean_lt,alimentos_bebidas,DDQN Baseline (4D),89.1667,1357.6667,-1322.0,96.2963,1.1111,4.3333,1.1242,36.2222,543.3333
+deterministic_mean_lt,alimentos_bebidas,Lead-Time DDQN (8D),87.5,778.1667,-743.1667,95.2381,1.4286,5.0,2.1911,16.7672,251.5079
+deterministic_mean_lt,alimentos_bebidas,ROP_Matched_Action,100.0,583.5,-543.5,100.0,0.0,0.0,2.3344,18.5238,277.8571
+deterministic_mean_lt,alimentos_bebidas,Rule-Based ROP,98.3333,606.6667,-567.3333,98.9418,0.3175,0.6667,2.3437,18.2011,273.0159
+deterministic_mean_lt,alimentos_bebidas,SS_Matched_Action,98.3333,571.0,-531.6667,98.9418,0.3175,0.6667,2.4901,17.0688,256.0317
+deterministic_mean_lt,artes,"(s, S) Policy",87.6812,737.3333,-697.0,93.6508,1.9048,5.6667,3.3485,14.4127,216.1905
+deterministic_mean_lt,artes,DDQN 4D Ablation (LT-Trained),100.0,4898.3333,-4852.3333,100.0,0.0,0.0,0.296,155.5026,2332.5397
+deterministic_mean_lt,artes,DDQN Baseline (4D),92.029,1829.1667,-1786.8333,96.8254,0.9524,3.6667,1.3267,52.2487,783.7302
+deterministic_mean_lt,artes,Lead-Time DDQN (8D),91.3043,694.0,-652.0,96.2963,1.1111,4.0,2.7468,15.6825,235.2381
+deterministic_mean_lt,artes,ROP_Matched_Action,100.0,625.3333,-579.3333,100.0,0.0,0.0,2.4422,19.8519,297.7778
+deterministic_mean_lt,artes,Rule-Based ROP,100.0,603.6667,-557.6667,100.0,0.0,0.0,2.516,19.164,287.4603
+deterministic_mean_lt,artes,SS_Matched_Action,88.4058,711.1667,-670.5,94.709,1.5873,5.3333,3.605,14.1111,211.6667
+deterministic_mean_lt,artigos_de_natal,"(s, S) Policy",100.0,696.3333,-674.3333,100.0,0.0,0.0,1.1747,22.1058,331.5873
+deterministic_mean_lt,artigos_de_natal,DDQN 4D Ablation (LT-Trained),100.0,4728.8333,-4706.8333,100.0,0.0,0.0,0.1466,150.1217,2251.8254
+deterministic_mean_lt,artigos_de_natal,DDQN Baseline (4D),98.4848,1354.5,-1332.8333,99.4709,0.1587,0.3333,1.0654,42.4709,637.0635
+deterministic_mean_lt,artigos_de_natal,Lead-Time DDQN (8D),98.4848,701.1667,-679.5,99.4709,0.1587,0.3333,1.2029,21.7302,325.9524
+deterministic_mean_lt,artigos_de_natal,ROP_Matched_Action,100.0,698.5,-676.5,100.0,0.0,0.0,1.1653,22.1746,332.619
+deterministic_mean_lt,artigos_de_natal,Rule-Based ROP,100.0,692.5,-670.5,100.0,0.0,0.0,1.1921,21.9841,329.7619
+deterministic_mean_lt,artigos_de_natal,SS_Matched_Action,100.0,695.1667,-673.1667,100.0,0.0,0.0,1.1799,22.0688,331.0317
+deterministic_mean_lt,audio,"(s, S) Policy",99.4048,491.3333,-435.6667,99.4709,0.1587,0.3333,4.1013,15.0688,226.0317
+deterministic_mean_lt,audio,DDQN 4D Ablation (LT-Trained),100.0,4771.6667,-4715.6667,100.0,0.0,0.0,0.3698,151.4815,2272.2222
+deterministic_mean_lt,audio,DDQN Baseline (4D),89.2857,1555.3333,-1505.3333,94.709,1.5873,6.0,1.6635,39.8519,597.7778
+deterministic_mean_lt,audio,Lead-Time DDQN (8D),87.5,878.8333,-829.8333,93.6508,1.9048,7.0,2.925,16.7884,251.8254
+deterministic_mean_lt,audio,ROP_Matched_Action,100.0,629.3333,-573.3333,100.0,0.0,0.0,2.9854,19.9788,299.6825
+deterministic_mean_lt,audio,Rule-Based ROP,100.0,607.1667,-551.1667,100.0,0.0,0.0,3.2083,19.2751,289.127
+deterministic_mean_lt,audio,SS_Matched_Action,97.619,523.6667,-469.0,97.8836,0.6349,1.3333,4.3081,14.5079,217.619
+deterministic_mean_lt,automotivo,"(s, S) Policy",62.4786,15701.3333,-15214.0,61.9048,11.4286,292.6667,14.3823,33.9048,508.5714
+deterministic_mean_lt,automotivo,DDQN 4D Ablation (LT-Trained),87.6068,6536.1667,-5852.8333,79.3651,6.1905,96.6667,12.6398,54.0582,810.873
+deterministic_mean_lt,automotivo,DDQN Baseline (4D),77.2222,10167.1667,-9564.8333,67.1958,9.8413,177.6667,14.8154,40.7566,611.3492
+deterministic_mean_lt,automotivo,Lead-Time DDQN (8D),72.4786,11131.3333,-10566.0,49.2063,15.2381,214.6667,44.801,12.6349,189.5238
+deterministic_mean_lt,automotivo,ROP_Matched_Action,90.5556,5189.5,-4483.1667,83.0688,5.0794,73.6667,14.7768,47.8148,717.2222
+deterministic_mean_lt,automotivo,Rule-Based ROP,91.1966,5044.5,-4333.1667,84.127,4.7619,68.6667,13.913,51.1481,767.2222
+deterministic_mean_lt,automotivo,SS_Matched_Action,62.9915,14949.6667,-14458.3333,58.7302,12.381,288.6667,29.9918,16.3915,245.873
+deterministic_mean_lt,bebes,"(s, S) Policy",75.1223,6824.3333,-6466.0,76.1905,7.1429,118.6667,12.6775,28.2857,424.2857
+deterministic_mean_lt,bebes,DDQN 4D Ablation (LT-Trained),96.0168,3711.8333,-3253.8333,94.1799,1.746,19.0,5.2251,87.6772,1315.1587
+deterministic_mean_lt,bebes,DDQN Baseline (4D),74.2138,8355.1667,-8001.1667,79.3651,6.1905,123.0,5.059,70.0053,1050.0794
+deterministic_mean_lt,bebes,Lead-Time DDQN (8D),78.1971,5864.1667,-5491.1667,74.0741,7.7778,104.0,17.7085,21.0847,316.2698
+deterministic_mean_lt,bebes,ROP_Matched_Action,92.8721,3741.0,-3298.0,91.0053,2.6984,34.0,6.8372,64.7937,971.9048
+deterministic_mean_lt,bebes,Rule-Based ROP,94.7589,3705.0,-3253.0,92.0635,2.381,25.0,5.8012,77.9365,1169.0476
+deterministic_mean_lt,bebes,SS_Matched_Action,79.0356,5708.8333,-5331.8333,76.7196,6.9841,100.0,16.7698,22.5026,337.5397
+deterministic_mean_lt,bebidas,"(s, S) Policy",99.3197,810.1667,-761.5,99.4709,0.1587,0.3333,2.2821,25.1905,377.8571
+deterministic_mean_lt,bebidas,DDQN 4D Ablation (LT-Trained),100.0,4909.6667,-4860.6667,100.0,0.0,0.0,0.3149,155.8624,2337.9365
+deterministic_mean_lt,bebidas,DDQN Baseline (4D),93.1973,1326.1667,-1280.5,96.2963,1.1111,3.3333,1.317,36.8095,552.1429
+deterministic_mean_lt,bebidas,Lead-Time DDQN (8D),92.517,978.6667,-933.3333,95.7672,1.2698,3.6667,1.9875,25.2487,378.7302
+deterministic_mean_lt,bebidas,ROP_Matched_Action,99.3197,872.5,-823.8333,99.4709,0.1587,0.3333,2.0322,27.1693,407.5397
+deterministic_mean_lt,bebidas,Rule-Based ROP,100.0,850.5,-801.5,100.0,0.0,0.0,2.04,27.0,405.0
+deterministic_mean_lt,bebidas,SS_Matched_Action,99.3197,814.1667,-765.5,99.4709,0.1587,0.3333,2.2503,25.3175,379.7619
+deterministic_mean_lt,beleza_saude,"(s, S) Policy",56.6484,39946.8333,-38915.8333,46.0317,16.1905,789.0,65.4072,15.7725,236.5873
+deterministic_mean_lt,beleza_saude,DDQN 4D Ablation (LT-Trained),60.7875,35989.0,-34882.6667,36.5079,19.0476,713.6667,114.0354,9.7037,145.5556
+deterministic_mean_lt,beleza_saude,DDQN Baseline (4D),60.7875,35913.3333,-34807.0,35.9788,19.2063,713.6667,152.1725,7.3016,109.5238
+deterministic_mean_lt,beleza_saude,Lead-Time DDQN (8D),60.6777,35938.5,-34834.1667,34.9206,19.5238,715.6667,224.484,4.9259,73.8889
+deterministic_mean_lt,beleza_saude,ROP_Matched_Action,60.6777,36080.5,-34976.1667,38.0952,18.5714,715.6667,117.0874,9.4339,141.5079
+deterministic_mean_lt,beleza_saude,Rule-Based ROP,60.7875,36109.1667,-35002.8333,36.5079,19.0476,713.6667,81.873,13.5185,202.7778
+deterministic_mean_lt,beleza_saude,SS_Matched_Action,55.1832,41196.5,-40192.1667,47.619,15.7143,815.6667,76.5743,13.1164,196.746
+deterministic_mean_lt,brinquedos,"(s, S) Policy",97.2923,3107.3333,-2760.0,96.8254,0.9524,9.6667,4.1717,83.3016,1249.5238
+deterministic_mean_lt,brinquedos,DDQN 4D Ablation (LT-Trained),97.2923,4297.1667,-3949.8333,96.8254,0.9524,9.6667,2.87,121.0741,1816.1111
+deterministic_mean_lt,brinquedos,DDQN Baseline (4D),84.4071,5061.6667,-4760.3333,84.6561,4.6032,55.6667,4.1697,72.328,1084.9206
+deterministic_mean_lt,brinquedos,Lead-Time DDQN (8D),89.8226,2647.6667,-2327.0,88.8889,3.3333,36.3333,12.2001,26.381,395.7143
+deterministic_mean_lt,brinquedos,ROP_Matched_Action,97.2923,2272.6667,-1925.3333,96.8254,0.9524,9.6667,6.1188,56.8042,852.0635
+deterministic_mean_lt,brinquedos,Rule-Based ROP,97.2923,3192.0,-2844.6667,96.8254,0.9524,9.6667,4.0584,85.9894,1289.8413
+deterministic_mean_lt,brinquedos,SS_Matched_Action,97.2923,2314.3333,-1967.0,96.8254,0.9524,9.6667,5.975,58.127,871.9048
+deterministic_mean_lt,cama_mesa_banho,"(s, S) Policy",65.5787,25507.8333,-24563.5,44.9735,16.5079,495.6667,41.0618,23.0,345.0
+deterministic_mean_lt,cama_mesa_banho,DDQN 4D Ablation (LT-Trained),65.5787,25405.6667,-24461.3333,46.5608,16.0317,495.6667,47.798,19.7566,296.3492
+deterministic_mean_lt,cama_mesa_banho,DDQN Baseline (4D),64.2593,26303.5,-25378.1667,48.6772,15.3968,514.6667,51.1467,18.1005,271.5079
+deterministic_mean_lt,cama_mesa_banho,Lead-Time DDQN (8D),63.287,26919.6667,-26008.3333,48.1481,15.5556,528.6667,59.0274,15.4392,231.5873
+deterministic_mean_lt,cama_mesa_banho,ROP_Matched_Action,64.4676,26200.6667,-25272.3333,48.1481,15.5556,511.6667,47.3687,19.5979,293.9683
+deterministic_mean_lt,cama_mesa_banho,Rule-Based ROP,65.5787,25523.1667,-24578.8333,46.5608,16.0317,495.6667,40.209,23.4868,352.3016
+deterministic_mean_lt,cama_mesa_banho,SS_Matched_Action,64.4676,26200.6667,-25272.3333,48.1481,15.5556,511.6667,47.3687,19.5979,293.9683
+deterministic_mean_lt,casa_conforto,"(s, S) Policy",100.0,538.3333,-494.3333,100.0,0.0,0.0,3.0461,17.0899,256.3492
+deterministic_mean_lt,casa_conforto,DDQN 4D Ablation (LT-Trained),100.0,4724.1667,-4680.1667,100.0,0.0,0.0,0.2937,149.9735,2249.6032
+deterministic_mean_lt,casa_conforto,DDQN Baseline (4D),83.3333,2085.8333,-2049.1667,91.5344,2.5397,7.3333,0.8812,54.5767,818.6508
+deterministic_mean_lt,casa_conforto,Lead-Time DDQN (8D),86.3636,871.0,-833.0,93.1217,2.0635,6.0,2.224,18.127,271.9048
+deterministic_mean_lt,casa_conforto,ROP_Matched_Action,96.2121,631.5,-589.1667,98.4127,0.4762,1.6667,2.9014,17.4021,261.0317
+deterministic_mean_lt,casa_conforto,Rule-Based ROP,95.4545,643.5,-601.5,97.8836,0.6349,2.0,2.8693,17.254,258.8095
+deterministic_mean_lt,casa_conforto,SS_Matched_Action,100.0,516.3333,-472.3333,100.0,0.0,0.0,3.2613,16.3915,245.873
+deterministic_mean_lt,casa_construcao,"(s, S) Policy",74.7396,2008.1667,-1912.5,81.4815,5.5556,32.3333,7.7745,12.4286,186.4286
+deterministic_mean_lt,casa_construcao,DDQN 4D Ablation (LT-Trained),100.0,4395.8333,-4267.8333,100.0,0.0,0.0,0.9173,139.5503,2093.254
+deterministic_mean_lt,casa_construcao,DDQN Baseline (4D),86.9792,3251.5,-3140.1667,89.418,3.1746,16.6667,1.4507,76.7672,1151.5079
+deterministic_mean_lt,casa_construcao,Lead-Time DDQN (8D),93.75,1011.0,-891.0,95.2381,1.4286,8.0,6.3432,19.3968,290.9524
+deterministic_mean_lt,casa_construcao,ROP_Matched_Action,100.0,1125.3333,-997.3333,100.0,0.0,0.0,3.6325,35.7249,535.873
+deterministic_mean_lt,casa_construcao,Rule-Based ROP,100.0,1139.3333,-1011.3333,100.0,0.0,0.0,3.5872,36.1693,542.5397
+deterministic_mean_lt,casa_construcao,SS_Matched_Action,73.4375,2090.6667,-1996.6667,83.0688,5.0794,34.0,7.6391,12.4021,186.0317
+deterministic_mean_lt,climatizacao,"(s, S) Policy",95.614,530.3333,-494.0,97.8836,0.6349,1.6667,3.0672,14.1905,212.8571
+deterministic_mean_lt,climatizacao,DDQN 4D Ablation (LT-Trained),100.0,4991.0,-4953.0,100.0,0.0,0.0,0.2399,158.4444,2376.6667
+deterministic_mean_lt,climatizacao,DDQN Baseline (4D),82.4561,1689.6667,-1658.3333,93.6508,1.9048,6.6667,0.9203,43.0582,645.873
+deterministic_mean_lt,climatizacao,Lead-Time DDQN (8D),83.3333,812.3333,-780.6667,94.1799,1.746,6.3333,2.1038,15.7354,236.0317
+deterministic_mean_lt,climatizacao,ROP_Matched_Action,97.3684,525.5,-488.5,98.9418,0.3175,1.0,2.8505,15.0952,226.4286
+deterministic_mean_lt,climatizacao,Rule-Based ROP,97.3684,536.1667,-499.1667,98.9418,0.3175,1.0,2.822,15.4339,231.5079
+deterministic_mean_lt,climatizacao,SS_Matched_Action,94.7368,538.1667,-502.1667,97.8836,0.6349,2.0,3.1223,13.9101,208.6508
+deterministic_mean_lt,consoles_games,"(s, S) Policy",90.9605,1392.0,-1284.6667,95.2381,1.4286,10.6667,3.9563,27.2593,408.8889
+deterministic_mean_lt,consoles_games,DDQN 4D Ablation (LT-Trained),93.7853,4709.8333,-4599.1667,97.3545,0.7937,7.3333,0.8035,137.8783,2068.1746
+deterministic_mean_lt,consoles_games,DDQN Baseline (4D),89.8305,3499.6667,-3393.6667,92.0635,2.381,12.0,1.2462,92.0529,1380.7937
+deterministic_mean_lt,consoles_games,Lead-Time DDQN (8D),88.7006,1551.5,-1446.8333,91.5344,2.5397,13.3333,3.8479,28.0899,421.3492
+deterministic_mean_lt,consoles_games,ROP_Matched_Action,87.8531,1643.8333,-1540.1667,92.5926,2.2222,14.3333,3.5217,29.4339,441.5079
+deterministic_mean_lt,consoles_games,Rule-Based ROP,88.7006,1595.8333,-1491.1667,94.1799,1.746,13.3333,3.542,29.4974,442.4603
+deterministic_mean_lt,consoles_games,SS_Matched_Action,92.3729,1308.3333,-1199.3333,96.2963,1.1111,9.0,4.0203,27.2487,408.7302
+deterministic_mean_lt,construcao_ferramentas_construcao,"(s, S) Policy",47.8689,8109.6667,-7963.6667,52.381,14.2857,159.0,31.134,5.0688,76.0317
+deterministic_mean_lt,construcao_ferramentas_construcao,DDQN 4D Ablation (LT-Trained),96.9399,4502.3333,-4206.6667,96.2963,1.1111,9.3333,2.3082,128.1164,1921.746
+deterministic_mean_lt,construcao_ferramentas_construcao,DDQN Baseline (4D),80.5464,5255.5,-5009.8333,80.9524,5.7143,59.3333,3.3954,72.6614,1089.9206
+deterministic_mean_lt,construcao_ferramentas_construcao,Lead-Time DDQN (8D),78.5792,4041.0,-3801.3333,78.3069,6.5079,65.3333,9.7931,24.582,368.7302
+deterministic_mean_lt,construcao_ferramentas_construcao,ROP_Matched_Action,96.9399,1787.5,-1491.8333,96.2963,1.1111,9.3333,7.0644,41.9312,628.9683
+deterministic_mean_lt,construcao_ferramentas_construcao,Rule-Based ROP,96.612,2146.6667,-1852.0,95.7672,1.2698,10.3333,5.7341,51.746,776.1905
+deterministic_mean_lt,construcao_ferramentas_construcao,SS_Matched_Action,47.7596,8147.8333,-8002.1667,51.8519,14.4444,159.3333,27.0067,5.7513,86.2698
+deterministic_mean_lt,construcao_ferramentas_ferramentas,"(s, S) Policy",100.0,1077.0,-1051.0,100.0,0.0,0.0,0.8758,34.1905,512.8571
+deterministic_mean_lt,construcao_ferramentas_ferramentas,DDQN 4D Ablation (LT-Trained),100.0,3859.1667,-3833.1667,100.0,0.0,0.0,0.2222,122.5132,1837.6984
+deterministic_mean_lt,construcao_ferramentas_ferramentas,DDQN Baseline (4D),100.0,3690.3333,-3664.3333,100.0,0.0,0.0,0.5638,117.1534,1757.3016
+deterministic_mean_lt,construcao_ferramentas_ferramentas,Lead-Time DDQN (8D),100.0,1077.0,-1051.0,100.0,0.0,0.0,0.8758,34.1905,512.8571
+deterministic_mean_lt,construcao_ferramentas_ferramentas,ROP_Matched_Action,100.0,1077.0,-1051.0,100.0,0.0,0.0,0.8758,34.1905,512.8571
+deterministic_mean_lt,construcao_ferramentas_ferramentas,Rule-Based ROP,100.0,1077.0,-1051.0,100.0,0.0,0.0,0.8758,34.1905,512.8571
+deterministic_mean_lt,construcao_ferramentas_ferramentas,SS_Matched_Action,100.0,1077.0,-1051.0,100.0,0.0,0.0,0.8758,34.1905,512.8571
+deterministic_mean_lt,construcao_ferramentas_iluminacao,"(s, S) Policy",60.7235,2921.3333,-2843.0,70.3704,8.8889,50.6667,7.3221,12.3175,184.7619
+deterministic_mean_lt,construcao_ferramentas_iluminacao,DDQN 4D Ablation (LT-Trained),100.0,4754.5,-4625.5,100.0,0.0,0.0,0.8548,150.9365,2264.0476
+deterministic_mean_lt,construcao_ferramentas_iluminacao,DDQN Baseline (4D),96.124,2772.1667,-2648.1667,98.4127,0.4762,5.0,1.5503,80.0688,1201.0317
+deterministic_mean_lt,construcao_ferramentas_iluminacao,Lead-Time DDQN (8D),90.4393,1331.6667,-1215.0,94.1799,1.746,12.3333,5.1967,22.6984,340.4762
+deterministic_mean_lt,construcao_ferramentas_iluminacao,ROP_Matched_Action,98.708,988.1667,-860.8333,98.9418,0.3175,1.6667,4.4449,28.7249,430.873
+deterministic_mean_lt,construcao_ferramentas_iluminacao,Rule-Based ROP,99.4832,921.1667,-792.8333,99.4709,0.1587,0.6667,4.5849,28.1852,422.7778
+deterministic_mean_lt,construcao_ferramentas_iluminacao,SS_Matched_Action,60.7235,2921.3333,-2843.0,69.8413,9.0476,50.6667,6.9429,12.3175,184.7619
+deterministic_mean_lt,construcao_ferramentas_jardim,"(s, S) Policy",94.3262,653.8333,-609.5,97.3545,0.7937,2.6667,3.9018,16.5238,247.8571
+deterministic_mean_lt,construcao_ferramentas_jardim,DDQN 4D Ablation (LT-Trained),100.0,4489.1667,-4442.1667,100.0,0.0,0.0,0.3331,142.5132,2137.6984
+deterministic_mean_lt,construcao_ferramentas_jardim,DDQN Baseline (4D),96.4539,1878.5,-1833.1667,98.4127,0.4762,1.6667,0.9129,56.9894,854.8413
+deterministic_mean_lt,construcao_ferramentas_jardim,Lead-Time DDQN (8D),96.4539,711.5,-666.1667,98.4127,0.4762,1.6667,2.7648,19.9418,299.127
+deterministic_mean_lt,construcao_ferramentas_jardim,ROP_Matched_Action,98.5816,590.3333,-544.0,98.9418,0.3175,0.6667,3.5797,17.6825,265.2381
+deterministic_mean_lt,construcao_ferramentas_jardim,Rule-Based ROP,100.0,570.5,-523.5,100.0,0.0,0.0,3.4501,18.1111,271.6667
+deterministic_mean_lt,construcao_ferramentas_jardim,SS_Matched_Action,91.4894,703.8333,-660.8333,96.2963,1.1111,4.0,4.1628,15.9947,239.9206
+deterministic_mean_lt,construcao_ferramentas_seguranca,"(s, S) Policy",96.124,823.6667,-782.3333,97.8836,0.6349,1.6667,1.9732,23.5026,352.5397
+deterministic_mean_lt,construcao_ferramentas_seguranca,DDQN 4D Ablation (LT-Trained),100.0,4989.1667,-4946.1667,100.0,0.0,0.0,0.2716,158.3862,2375.7937
+deterministic_mean_lt,construcao_ferramentas_seguranca,DDQN Baseline (4D),93.7984,1058.1667,-1017.8333,97.3545,0.7937,2.6667,1.3894,29.3598,440.3968
+deterministic_mean_lt,construcao_ferramentas_seguranca,Lead-Time DDQN (8D),97.6744,799.0,-757.0,98.9418,0.3175,1.0,1.9637,23.7778,356.6667
+deterministic_mean_lt,construcao_ferramentas_seguranca,ROP_Matched_Action,100.0,755.5,-712.5,100.0,0.0,0.0,1.9951,23.9841,359.7619
+deterministic_mean_lt,construcao_ferramentas_seguranca,Rule-Based ROP,100.0,748.8333,-705.8333,100.0,0.0,0.0,2.0419,23.7725,356.5873
+deterministic_mean_lt,construcao_ferramentas_seguranca,SS_Matched_Action,94.5736,854.6667,-814.0,97.3545,0.7937,2.3333,1.939,23.4286,351.4286
+deterministic_mean_lt,cool_stuff,"(s, S) Policy",96.925,3141.8333,-2879.1667,96.2963,1.1111,8.3333,3.0385,86.5132,1297.6984
+deterministic_mean_lt,cool_stuff,DDQN 4D Ablation (LT-Trained),96.925,4339.0,-4076.3333,96.2963,1.1111,8.3333,2.1114,124.5185,1867.7778
+deterministic_mean_lt,cool_stuff,DDQN Baseline (4D),90.0369,3505.3333,-3261.3333,86.7725,3.9683,27.0,3.5693,68.4233,1026.3492
+deterministic_mean_lt,cool_stuff,Lead-Time DDQN (8D),83.3948,3175.3333,-2949.3333,84.6561,4.6032,45.0,7.7086,29.3757,440.6349
+deterministic_mean_lt,cool_stuff,ROP_Matched_Action,96.925,1913.3333,-1650.6667,96.2963,1.1111,8.3333,5.5303,47.5132,712.6984
+deterministic_mean_lt,cool_stuff,Rule-Based ROP,96.925,2173.1667,-1910.5,96.2963,1.1111,8.3333,4.7115,55.7619,836.4286
+deterministic_mean_lt,cool_stuff,SS_Matched_Action,96.925,2263.3333,-2000.6667,96.2963,1.1111,8.3333,4.4788,58.6243,879.3651
+deterministic_mean_lt,eletrodomesticos,"(s, S) Policy",80.0,1899.8333,-1771.8333,83.0688,5.0794,32.0,14.576,9.5185,142.7778
+deterministic_mean_lt,eletrodomesticos,DDQN 4D Ablation (LT-Trained),99.375,4590.5,-4431.5,98.9418,0.3175,1.0,1.1033,144.1429,2162.1429
+deterministic_mean_lt,eletrodomesticos,DDQN Baseline (4D),92.9167,3335.3333,-3186.6667,92.5926,2.2222,11.3333,1.7116,87.8942,1318.4127
+deterministic_mean_lt,eletrodomesticos,Lead-Time DDQN (8D),90.625,1499.1667,-1354.1667,90.4762,2.8571,15.0,6.1665,23.7831,356.746
+deterministic_mean_lt,eletrodomesticos,ROP_Matched_Action,99.375,1103.0,-944.0,98.9418,0.3175,1.0,4.7568,33.4286,501.4286
+deterministic_mean_lt,eletrodomesticos,Rule-Based ROP,99.375,1117.1667,-958.1667,98.9418,0.3175,1.0,4.6968,33.8783,508.1746
+deterministic_mean_lt,eletrodomesticos,SS_Matched_Action,73.75,2418.3333,-2300.3333,78.836,6.3492,42.0,12.6807,10.1058,151.5873
+deterministic_mean_lt,eletrodomesticos_2,"(s, S) Policy",92.2481,609.8333,-570.1667,95.2381,1.4286,3.3333,3.5167,14.0688,211.0317
+deterministic_mean_lt,eletrodomesticos_2,DDQN 4D Ablation (LT-Trained),100.0,4696.0,-4653.0,100.0,0.0,0.0,0.2885,149.0794,2236.1905
+deterministic_mean_lt,eletrodomesticos_2,DDQN Baseline (4D),92.2481,2009.8333,-1970.1667,95.2381,1.4286,3.3333,0.9107,58.5132,877.6984
+deterministic_mean_lt,eletrodomesticos_2,Lead-Time DDQN (8D),93.7984,907.0,-866.6667,96.2963,1.1111,2.6667,1.6415,24.5608,368.4127
+deterministic_mean_lt,eletrodomesticos_2,ROP_Matched_Action,100.0,516.5,-473.5,100.0,0.0,0.0,2.9905,16.3968,245.9524
+deterministic_mean_lt,eletrodomesticos_2,Rule-Based ROP,100.0,535.6667,-492.6667,100.0,0.0,0.0,2.8248,17.0053,255.0794
+deterministic_mean_lt,eletrodomesticos_2,SS_Matched_Action,92.2481,596.8333,-557.1667,95.2381,1.4286,3.3333,3.7435,13.6561,204.8413
+deterministic_mean_lt,eletronicos,"(s, S) Policy",85.5967,3747.8333,-3470.5,87.8307,3.6508,46.6667,6.2352,44.9048,673.5714
+deterministic_mean_lt,eletronicos,DDQN 4D Ablation (LT-Trained),85.5967,5996.1667,-5718.8333,87.8307,3.6508,46.6667,2.3846,116.2804,1744.2063
+deterministic_mean_lt,eletronicos,DDQN Baseline (4D),75.823,6021.6667,-5776.0,74.6032,7.619,78.3333,3.6915,66.8254,1002.381
+deterministic_mean_lt,eletronicos,Lead-Time DDQN (8D),82.8189,3916.0,-3647.6667,83.0688,5.0794,55.6667,7.4577,35.9577,539.3651
+deterministic_mean_lt,eletronicos,ROP_Matched_Action,85.5967,4409.6667,-4132.3333,87.8307,3.6508,46.6667,4.2063,65.9153,988.7302
+deterministic_mean_lt,eletronicos,Rule-Based ROP,85.5967,5098.3333,-4821.0,87.8307,3.6508,46.6667,3.1771,87.7778,1316.6667
+deterministic_mean_lt,eletronicos,SS_Matched_Action,85.2881,3508.8333,-3232.5,86.2434,4.127,47.6667,7.7337,35.7302,535.9524
+deterministic_mean_lt,eletroportateis,"(s, S) Policy",98.7179,522.5,-445.5,98.9418,0.3175,1.0,5.471,15.0,225.0
+deterministic_mean_lt,eletroportateis,DDQN 4D Ablation (LT-Trained),100.0,4911.1667,-4833.1667,100.0,0.0,0.0,0.5004,155.9101,2338.6508
+deterministic_mean_lt,eletroportateis,DDQN Baseline (4D),96.1538,3318.3333,-3243.3333,96.8254,0.9524,3.0,0.7677,100.582,1508.7302
+deterministic_mean_lt,eletroportateis,Lead-Time DDQN (8D),98.2906,750.3333,-673.6667,98.4127,0.4762,1.3333,3.7843,21.7037,325.5556
+deterministic_mean_lt,eletroportateis,ROP_Matched_Action,100.0,826.8333,-748.8333,100.0,0.0,0.0,3.0428,26.2487,393.7302
+deterministic_mean_lt,eletroportateis,Rule-Based ROP,100.0,806.3333,-728.3333,100.0,0.0,0.0,3.1049,25.5979,383.9683
+deterministic_mean_lt,eletroportateis,SS_Matched_Action,99.5726,517.5,-439.8333,99.4709,0.1587,0.3333,5.0781,15.8995,238.4921
+deterministic_mean_lt,esporte_lazer,"(s, S) Policy",84.7953,8838.6667,-7968.6667,75.1323,7.4603,156.0,26.3903,32.9735,494.6032
+deterministic_mean_lt,esporte_lazer,DDQN 4D Ablation (LT-Trained),83.4308,9498.5,-8642.5,75.1323,7.4603,170.0,27.0039,31.6984,475.4762
+deterministic_mean_lt,esporte_lazer,DDQN Baseline (4D),79.922,11094.1667,-10274.1667,68.7831,9.3651,206.0,32.6207,25.2116,378.1746
+deterministic_mean_lt,esporte_lazer,Lead-Time DDQN (8D),70.4353,15605.1667,-14882.5,55.5556,13.3333,303.3333,52.7659,13.9206,208.8095
+deterministic_mean_lt,esporte_lazer,ROP_Matched_Action,83.9181,9191.0,-8330.0,76.7196,6.9841,165.0,28.8212,29.873,448.0952
+deterministic_mean_lt,esporte_lazer,Rule-Based ROP,85.2827,8594.0,-7719.0,75.1323,7.4603,151.0,26.4036,33.1429,497.1429
+deterministic_mean_lt,esporte_lazer,SS_Matched_Action,83.9181,9191.0,-8330.0,76.7196,6.9841,165.0,28.8212,29.873,448.0952
+deterministic_mean_lt,fashion_bolsas_e_acessorios,"(s, S) Policy",94.6188,1697.1667,-1486.1667,93.6508,1.9048,12.0,6.0629,34.8307,522.4603
+deterministic_mean_lt,fashion_bolsas_e_acessorios,DDQN 4D Ablation (LT-Trained),100.0,4284.6667,-4061.6667,100.0,0.0,0.0,1.6395,136.0212,2040.3175
+deterministic_mean_lt,fashion_bolsas_e_acessorios,DDQN Baseline (4D),97.0105,2369.5,-2153.1667,97.3545,0.7937,6.6667,3.5905,64.6402,969.6032
+deterministic_mean_lt,fashion_bolsas_e_acessorios,Lead-Time DDQN (8D),91.0314,1884.3333,-1681.3333,92.5926,2.2222,20.0,7.3103,28.0741,421.1111
+deterministic_mean_lt,fashion_bolsas_e_acessorios,ROP_Matched_Action,97.6084,1464.5,-1246.8333,97.3545,0.7937,5.3333,5.7577,38.0265,570.3968
+deterministic_mean_lt,fashion_bolsas_e_acessorios,Rule-Based ROP,98.5052,1406.8333,-1187.1667,97.8836,0.6349,3.3333,5.5816,39.3704,590.5556
+deterministic_mean_lt,fashion_bolsas_e_acessorios,SS_Matched_Action,95.9641,1542.0,-1328.0,95.7672,1.2698,9.0,6.1748,34.6667,520.0
+deterministic_mean_lt,fashion_calcados,"(s, S) Policy",100.0,1386.5,-1378.5,100.0,0.0,0.0,0.1876,44.0159,660.2381
+deterministic_mean_lt,fashion_calcados,DDQN 4D Ablation (LT-Trained),100.0,3826.5,-3818.5,100.0,0.0,0.0,0.0824,121.4762,1822.1429
+deterministic_mean_lt,fashion_calcados,DDQN Baseline (4D),100.0,2794.0,-2786.0,100.0,0.0,0.0,0.12,88.6984,1330.4762
+deterministic_mean_lt,fashion_calcados,Lead-Time DDQN (8D),100.0,1386.5,-1378.5,100.0,0.0,0.0,0.1876,44.0159,660.2381
+deterministic_mean_lt,fashion_calcados,ROP_Matched_Action,100.0,1386.5,-1378.5,100.0,0.0,0.0,0.1876,44.0159,660.2381
+deterministic_mean_lt,fashion_calcados,Rule-Based ROP,100.0,1386.5,-1378.5,100.0,0.0,0.0,0.1876,44.0159,660.2381
+deterministic_mean_lt,fashion_calcados,SS_Matched_Action,100.0,1386.5,-1378.5,100.0,0.0,0.0,0.1876,44.0159,660.2381
+deterministic_mean_lt,fashion_roupa_masculina,"(s, S) Policy",100.0,1074.5,-1063.5,100.0,0.0,0.0,0.3427,34.1111,511.6667
+deterministic_mean_lt,fashion_roupa_masculina,DDQN 4D Ablation (LT-Trained),100.0,4204.6667,-4193.6667,100.0,0.0,0.0,0.0907,133.4815,2002.2222
+deterministic_mean_lt,fashion_roupa_masculina,DDQN Baseline (4D),100.0,1843.0,-1832.0,100.0,0.0,0.0,0.2949,58.5079,877.619
+deterministic_mean_lt,fashion_roupa_masculina,Lead-Time DDQN (8D),100.0,1074.5,-1063.5,100.0,0.0,0.0,0.3427,34.1111,511.6667
+deterministic_mean_lt,fashion_roupa_masculina,ROP_Matched_Action,100.0,1074.5,-1063.5,100.0,0.0,0.0,0.3427,34.1111,511.6667
+deterministic_mean_lt,fashion_roupa_masculina,Rule-Based ROP,100.0,1074.5,-1063.5,100.0,0.0,0.0,0.3427,34.1111,511.6667
+deterministic_mean_lt,fashion_roupa_masculina,SS_Matched_Action,100.0,1074.5,-1063.5,100.0,0.0,0.0,0.3427,34.1111,511.6667
+deterministic_mean_lt,fashion_underwear_e_moda_praia,"(s, S) Policy",100.0,1204.0,-1199.0,100.0,0.0,0.0,0.1653,38.2222,573.3333
+deterministic_mean_lt,fashion_underwear_e_moda_praia,DDQN 4D Ablation (LT-Trained),100.0,2662.1667,-2657.1667,100.0,0.0,0.0,0.0792,84.5132,1267.6984
+deterministic_mean_lt,fashion_underwear_e_moda_praia,DDQN Baseline (4D),100.0,2590.3333,-2585.3333,100.0,0.0,0.0,0.1259,82.2328,1233.4921
+deterministic_mean_lt,fashion_underwear_e_moda_praia,Lead-Time DDQN (8D),100.0,1204.0,-1199.0,100.0,0.0,0.0,0.1653,38.2222,573.3333
+deterministic_mean_lt,fashion_underwear_e_moda_praia,ROP_Matched_Action,100.0,1204.0,-1199.0,100.0,0.0,0.0,0.1653,38.2222,573.3333
+deterministic_mean_lt,fashion_underwear_e_moda_praia,Rule-Based ROP,100.0,1204.0,-1199.0,100.0,0.0,0.0,0.1653,38.2222,573.3333
+deterministic_mean_lt,fashion_underwear_e_moda_praia,SS_Matched_Action,100.0,1204.0,-1199.0,100.0,0.0,0.0,0.1653,38.2222,573.3333
+deterministic_mean_lt,ferramentas_jardim,"(s, S) Policy",84.5398,5475.0,-5159.6667,86.7725,3.9683,57.6667,3.8398,82.2751,1234.127
+deterministic_mean_lt,ferramentas_jardim,DDQN 4D Ablation (LT-Trained),84.5398,6165.6667,-5850.3333,86.7725,3.9683,57.6667,3.0259,104.2011,1563.0159
+deterministic_mean_lt,ferramentas_jardim,DDQN Baseline (4D),68.6327,7780.6667,-7524.6667,70.3704,8.8889,117.0,4.1795,61.291,919.3651
+deterministic_mean_lt,ferramentas_jardim,Lead-Time DDQN (8D),76.765,5399.6667,-5113.3333,78.836,6.3492,86.6667,8.4559,33.8519,507.7778
+deterministic_mean_lt,ferramentas_jardim,ROP_Matched_Action,84.5398,4713.1667,-4397.8333,86.7725,3.9683,57.6667,5.4286,58.0899,871.3492
+deterministic_mean_lt,ferramentas_jardim,Rule-Based ROP,84.5398,5277.8333,-4962.5,86.7725,3.9683,57.6667,4.1474,76.0159,1140.2381
+deterministic_mean_lt,ferramentas_jardim,SS_Matched_Action,84.5398,5204.8333,-4889.5,86.7725,3.9683,57.6667,4.2783,73.6984,1105.4762
+deterministic_mean_lt,industria_comercio_e_negocios,"(s, S) Policy",100.0,791.5,-758.5,100.0,0.0,0.0,1.7281,25.127,376.9048
+deterministic_mean_lt,industria_comercio_e_negocios,DDQN 4D Ablation (LT-Trained),100.0,4941.0,-4908.0,100.0,0.0,0.0,0.2105,156.8571,2352.8571
+deterministic_mean_lt,industria_comercio_e_negocios,DDQN Baseline (4D),100.0,1370.3333,-1337.3333,100.0,0.0,0.0,0.8458,43.5026,652.5397
+deterministic_mean_lt,industria_comercio_e_negocios,Lead-Time DDQN (8D),100.0,873.5,-840.5,100.0,0.0,0.0,1.2796,27.7302,415.9524
+deterministic_mean_lt,industria_comercio_e_negocios,ROP_Matched_Action,100.0,818.5,-785.5,100.0,0.0,0.0,1.5211,25.9841,389.7619
+deterministic_mean_lt,industria_comercio_e_negocios,Rule-Based ROP,100.0,826.1667,-793.1667,100.0,0.0,0.0,1.4765,26.2275,393.4127
+deterministic_mean_lt,industria_comercio_e_negocios,SS_Matched_Action,100.0,781.8333,-748.8333,100.0,0.0,0.0,1.8292,24.8201,372.3016
+deterministic_mean_lt,informatica_acessorios,"(s, S) Policy",80.0358,10531.6667,-9787.3333,74.6032,7.619,185.6667,18.7821,39.6296,594.4444
+deterministic_mean_lt,informatica_acessorios,DDQN 4D Ablation (LT-Trained),77.5627,11688.1667,-10966.8333,74.6032,7.619,208.6667,18.1071,39.836,597.5397
+deterministic_mean_lt,informatica_acessorios,DDQN Baseline (4D),69.8566,15033.6667,-14384.0,65.0794,10.4762,280.3333,20.1856,32.2857,484.2857
+deterministic_mean_lt,informatica_acessorios,Lead-Time DDQN (8D),67.5986,15492.3333,-14863.6667,53.9683,13.8095,301.3333,47.2608,13.5132,202.6984
+deterministic_mean_lt,informatica_acessorios,ROP_Matched_Action,79.7133,10525.6667,-9784.3333,71.4286,8.5714,188.6667,21.3776,34.6772,520.1587
+deterministic_mean_lt,informatica_acessorios,Rule-Based ROP,80.2509,10442.6667,-9696.3333,74.6032,7.619,183.6667,18.6689,39.9788,599.6825
+deterministic_mean_lt,informatica_acessorios,SS_Matched_Action,79.7133,10525.6667,-9784.3333,71.4286,8.5714,188.6667,21.3776,34.6772,520.1587
+deterministic_mean_lt,instrumentos_musicais,"(s, S) Policy",93.3333,697.1667,-613.1667,95.2381,1.4286,6.0,6.7176,12.6085,189.127
+deterministic_mean_lt,instrumentos_musicais,DDQN 4D Ablation (LT-Trained),100.0,4725.1667,-4635.1667,100.0,0.0,0.0,0.6,150.0053,2250.0794
+deterministic_mean_lt,instrumentos_musicais,DDQN Baseline (4D),95.1852,3092.3333,-3006.6667,95.7672,1.2698,4.3333,0.9528,91.291,1369.3651
+deterministic_mean_lt,instrumentos_musicais,Lead-Time DDQN (8D),99.6296,757.5,-667.8333,99.4709,0.1587,0.3333,4.0098,23.5185,352.7778
+deterministic_mean_lt,instrumentos_musicais,ROP_Matched_Action,99.2593,857.1667,-767.8333,99.4709,0.1587,0.6667,3.4386,26.1534,392.3016
+deterministic_mean_lt,instrumentos_musicais,Rule-Based ROP,98.1481,833.0,-744.6667,98.4127,0.4762,1.6667,3.7256,23.7989,356.9841
+deterministic_mean_lt,instrumentos_musicais,SS_Matched_Action,94.0741,659.0,-574.3333,94.709,1.5873,5.3333,6.9559,12.455,186.8254
+deterministic_mean_lt,livros_interesse_geral,"(s, S) Policy",92.8571,994.1667,-929.1667,97.3545,0.7937,5.0,2.7836,23.6243,354.3651
+deterministic_mean_lt,livros_interesse_geral,DDQN 4D Ablation (LT-Trained),100.0,4633.1667,-4563.1667,100.0,0.0,0.0,0.4761,147.0847,2206.2698
+deterministic_mean_lt,livros_interesse_geral,DDQN Baseline (4D),85.7143,1513.6667,-1453.6667,92.5926,2.2222,10.0,1.8757,32.1799,482.6984
+deterministic_mean_lt,livros_interesse_geral,Lead-Time DDQN (8D),90.9524,1203.1667,-1139.5,95.7672,1.2698,6.3333,2.2708,28.1429,422.1429
+deterministic_mean_lt,livros_interesse_geral,ROP_Matched_Action,92.381,1065.8333,-1001.1667,96.8254,0.9524,5.3333,2.5769,25.3704,380.5556
+deterministic_mean_lt,livros_interesse_geral,Rule-Based ROP,92.8571,1048.5,-983.5,97.3545,0.7937,5.0,2.5915,25.3492,380.2381
+deterministic_mean_lt,livros_interesse_geral,SS_Matched_Action,92.381,1014.1667,-949.5,96.8254,0.9524,5.3333,2.7645,23.7302,355.9524
+deterministic_mean_lt,livros_tecnicos,"(s, S) Policy",84.6995,979.1667,-927.5,92.0635,2.381,9.3333,3.7527,16.2698,244.0476
+deterministic_mean_lt,livros_tecnicos,DDQN 4D Ablation (LT-Trained),100.0,5016.3333,-4955.3333,100.0,0.0,0.0,0.3831,159.2487,2388.7302
+deterministic_mean_lt,livros_tecnicos,DDQN Baseline (4D),87.9781,1851.8333,-1798.1667,93.1217,2.0635,7.3333,1.3288,47.1481,707.2222
+deterministic_mean_lt,livros_tecnicos,Lead-Time DDQN (8D),95.6284,829.0,-770.6667,97.3545,0.7937,2.6667,2.7713,22.0847,331.2698
+deterministic_mean_lt,livros_tecnicos,ROP_Matched_Action,97.2678,714.5,-655.1667,98.4127,0.4762,1.6667,3.1389,20.037,300.5556
+deterministic_mean_lt,livros_tecnicos,Rule-Based ROP,97.2678,708.0,-648.6667,98.4127,0.4762,1.6667,3.1855,19.8307,297.4603
+deterministic_mean_lt,livros_tecnicos,SS_Matched_Action,83.0601,1020.1667,-969.5,90.4762,2.8571,10.3333,3.7617,15.9841,239.7619
+deterministic_mean_lt,malas_acessorios,"(s, S) Policy",93.1694,1148.3333,-1034.6667,97.3545,0.7937,8.3333,4.9748,23.2275,348.4127
+deterministic_mean_lt,malas_acessorios,DDQN 4D Ablation (LT-Trained),100.0,4348.6667,-4226.6667,100.0,0.0,0.0,0.8914,138.0529,2070.7937
+deterministic_mean_lt,malas_acessorios,DDQN Baseline (4D),87.4317,2905.3333,-2798.6667,89.418,3.1746,15.3333,1.5767,67.8942,1018.4127
+deterministic_mean_lt,malas_acessorios,Lead-Time DDQN (8D),89.8907,1422.5,-1312.8333,94.709,1.5873,12.3333,4.3489,25.582,383.7302
+deterministic_mean_lt,malas_acessorios,ROP_Matched_Action,99.1803,871.1667,-750.1667,99.4709,0.1587,1.0,4.7001,26.0688,391.0317
+deterministic_mean_lt,malas_acessorios,Rule-Based ROP,99.1803,949.8333,-828.8333,99.4709,0.1587,1.0,4.2903,28.5661,428.4921
+deterministic_mean_lt,malas_acessorios,SS_Matched_Action,94.8087,1051.3333,-935.6667,97.3545,0.7937,6.3333,5.0423,23.3228,349.8413
+deterministic_mean_lt,market_place,"(s, S) Policy",100.0,1017.0,-1003.0,100.0,0.0,0.0,0.5287,32.2857,484.2857
+deterministic_mean_lt,market_place,DDQN 4D Ablation (LT-Trained),100.0,4160.6667,-4146.6667,100.0,0.0,0.0,0.1156,132.0847,1981.2698
+deterministic_mean_lt,market_place,DDQN Baseline (4D),100.0,2777.0,-2763.0,100.0,0.0,0.0,0.3738,88.1587,1322.381
+deterministic_mean_lt,market_place,Lead-Time DDQN (8D),100.0,1017.0,-1003.0,100.0,0.0,0.0,0.5287,32.2857,484.2857
+deterministic_mean_lt,market_place,ROP_Matched_Action,100.0,1017.0,-1003.0,100.0,0.0,0.0,0.5287,32.2857,484.2857
+deterministic_mean_lt,market_place,Rule-Based ROP,100.0,1017.0,-1003.0,100.0,0.0,0.0,0.5287,32.2857,484.2857
+deterministic_mean_lt,market_place,SS_Matched_Action,100.0,1017.0,-1003.0,100.0,0.0,0.0,0.5287,32.2857,484.2857
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,"(s, S) Policy",98.6111,578.3333,-531.0,98.9418,0.3175,0.6667,2.7952,17.3016,259.5238
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,DDQN 4D Ablation (LT-Trained),100.0,5055.1667,-5007.1667,100.0,0.0,0.0,0.2991,160.4815,2407.2222
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,DDQN Baseline (4D),90.9722,1037.0,-993.3333,95.2381,1.4286,4.3333,1.9687,26.0423,390.6349
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,Lead-Time DDQN (8D),100.0,687.6667,-639.6667,100.0,0.0,0.0,2.2209,21.8307,327.4603
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,ROP_Matched_Action,100.0,569.3333,-521.3333,100.0,0.0,0.0,2.6909,18.0741,271.1111
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,Rule-Based ROP,100.0,589.3333,-541.3333,100.0,0.0,0.0,2.5969,18.709,280.6349
+deterministic_mean_lt,moveis_cozinha_area_de_servico_jantar_e_jardim,SS_Matched_Action,98.6111,571.1667,-523.8333,98.9418,0.3175,0.6667,2.8314,17.0741,256.1111
+deterministic_mean_lt,moveis_decoracao,"(s, S) Policy",74.9328,13606.1667,-12862.8333,65.6085,10.3175,248.6667,19.9673,37.2328,558.4921
+deterministic_mean_lt,moveis_decoracao,DDQN 4D Ablation (LT-Trained),75.7392,13081.8333,-12330.5,62.4339,11.2698,240.6667,22.5719,33.2857,499.2857
+deterministic_mean_lt,moveis_decoracao,DDQN Baseline (4D),64.3817,18778.8333,-18140.1667,61.9048,11.4286,353.3333,18.1023,35.3069,529.6032
+deterministic_mean_lt,moveis_decoracao,Lead-Time DDQN (8D),58.5013,21189.8333,-20609.5,46.5608,16.0317,411.6667,30.1403,19.254,288.8095
+deterministic_mean_lt,moveis_decoracao,ROP_Matched_Action,74.328,13776.8333,-13039.5,68.7831,9.3651,254.6667,22.2574,33.127,496.9048
+deterministic_mean_lt,moveis_decoracao,Rule-Based ROP,75.336,13415.6667,-12668.3333,67.1958,9.8413,244.6667,19.9112,37.5344,563.0159
+deterministic_mean_lt,moveis_decoracao,SS_Matched_Action,74.328,13788.3333,-13051.0,64.0212,10.7937,254.6667,22.0148,33.4921,502.381
+deterministic_mean_lt,moveis_escritorio,"(s, S) Policy",94.1476,1824.8333,-1701.5,94.709,1.5873,7.6667,2.6943,45.7619,686.4286
+deterministic_mean_lt,moveis_escritorio,DDQN 4D Ablation (LT-Trained),94.1476,3670.3333,-3547.0,94.709,1.5873,7.6667,1.1844,104.3492,1565.2381
+deterministic_mean_lt,moveis_escritorio,DDQN Baseline (4D),72.5191,4217.6667,-4122.6667,83.0688,5.0794,36.0,1.2439,76.7513,1151.2698
+deterministic_mean_lt,moveis_escritorio,Lead-Time DDQN (8D),93.3842,2339.1667,-2216.8333,93.6508,1.9048,8.6667,2.029,60.5026,907.5397
+deterministic_mean_lt,moveis_escritorio,ROP_Matched_Action,93.1298,1629.5,-1507.5,94.1799,1.746,9.0,3.2611,37.4444,561.6667
+deterministic_mean_lt,moveis_escritorio,Rule-Based ROP,89.5674,1801.8333,-1684.5,91.5344,2.5397,13.6667,3.3069,35.5079,532.619
+deterministic_mean_lt,moveis_escritorio,SS_Matched_Action,94.1476,1861.1667,-1737.8333,94.709,1.5873,7.6667,2.6285,46.9153,703.7302
+deterministic_mean_lt,moveis_quarto,"(s, S) Policy",98.6111,910.0,-886.3333,99.4709,0.1587,0.3333,1.032,28.3598,425.3968
+deterministic_mean_lt,moveis_quarto,DDQN 4D Ablation (LT-Trained),100.0,3962.0,-3938.0,100.0,0.0,0.0,0.2088,125.7778,1886.6667
+deterministic_mean_lt,moveis_quarto,DDQN Baseline (4D),98.6111,2261.8333,-2238.1667,99.4709,0.1587,0.3333,0.7467,71.2751,1069.127
+deterministic_mean_lt,moveis_quarto,Lead-Time DDQN (8D),100.0,947.5,-923.5,100.0,0.0,0.0,0.8845,30.0794,451.1905
+deterministic_mean_lt,moveis_quarto,ROP_Matched_Action,100.0,919.1667,-895.1667,100.0,0.0,0.0,0.9606,29.1799,437.6984
+deterministic_mean_lt,moveis_quarto,Rule-Based ROP,100.0,916.5,-892.5,100.0,0.0,0.0,0.9692,29.0952,436.4286
+deterministic_mean_lt,moveis_quarto,SS_Matched_Action,98.6111,910.0,-886.3333,99.4709,0.1587,0.3333,1.032,28.3598,425.3968
+deterministic_mean_lt,moveis_sala,"(s, S) Policy",83.0189,1373.6667,-1285.6667,86.7725,3.9683,18.0,6.2049,15.037,225.5556
+deterministic_mean_lt,moveis_sala,DDQN 4D Ablation (LT-Trained),100.0,4140.3333,-4034.3333,100.0,0.0,0.0,0.8077,131.4392,1971.5873
+deterministic_mean_lt,moveis_sala,DDQN Baseline (4D),84.5912,3116.8333,-3027.1667,89.9471,3.0159,16.3333,1.2323,73.0212,1095.3175
+deterministic_mean_lt,moveis_sala,Lead-Time DDQN (8D),94.6541,1535.8333,-1435.5,96.8254,0.9524,5.6667,2.5475,39.7619,596.4286
+deterministic_mean_lt,moveis_sala,ROP_Matched_Action,94.9686,1151.3333,-1050.6667,97.3545,0.7937,5.3333,3.6072,28.0847,421.2698
+deterministic_mean_lt,moveis_sala,Rule-Based ROP,94.9686,1118.1667,-1017.5,97.3545,0.7937,5.3333,3.7695,27.0317,405.4762
+deterministic_mean_lt,moveis_sala,SS_Matched_Action,80.8176,1472.0,-1386.3333,84.6561,4.6032,20.3333,6.2664,14.455,216.8254
+deterministic_mean_lt,papelaria,"(s, S) Policy",83.29,4203.6667,-3883.0,84.6561,4.6032,64.3333,10.2374,31.3333,470.0
+deterministic_mean_lt,papelaria,DDQN 4D Ablation (LT-Trained),96.2771,4102.8333,-3732.1667,94.709,1.5873,14.3333,3.4481,107.4974,1612.4603
+deterministic_mean_lt,papelaria,DDQN Baseline (4D),80.6061,6036.5,-5726.1667,82.5397,5.2381,74.6667,4.2497,73.1164,1096.746
+deterministic_mean_lt,papelaria,Lead-Time DDQN (8D),87.7056,3250.8333,-2913.1667,86.7725,3.9683,47.3333,12.0302,28.0688,421.0317
+deterministic_mean_lt,papelaria,ROP_Matched_Action,93.6797,2745.3333,-2384.6667,91.5344,2.5397,24.3333,7.4316,48.5291,727.9365
+deterministic_mean_lt,papelaria,Rule-Based ROP,95.3247,2836.5,-2469.5,93.6508,1.9048,18.0,5.9806,61.4762,922.1429
+deterministic_mean_lt,papelaria,SS_Matched_Action,87.1861,3217.0,-2881.3333,85.1852,4.4444,49.3333,14.1194,23.8201,357.3016
+deterministic_mean_lt,pcs,"(s, S) Policy",100.0,699.8333,-678.8333,100.0,0.0,0.0,1.3099,22.2169,333.254
+deterministic_mean_lt,pcs,DDQN 4D Ablation (LT-Trained),100.0,4064.6667,-4043.6667,100.0,0.0,0.0,0.1925,129.037,1935.5556
+deterministic_mean_lt,pcs,DDQN Baseline (4D),84.127,850.1667,-832.5,96.8254,0.9524,3.3333,1.0967,21.6984,325.4762
+deterministic_mean_lt,pcs,Lead-Time DDQN (8D),100.0,786.8333,-765.8333,100.0,0.0,0.0,1.0206,24.9788,374.6825
+deterministic_mean_lt,pcs,ROP_Matched_Action,100.0,660.1667,-639.1667,100.0,0.0,0.0,1.5187,20.9577,314.3651
+deterministic_mean_lt,pcs,Rule-Based ROP,100.0,639.8333,-618.8333,100.0,0.0,0.0,1.6584,20.3122,304.6825
+deterministic_mean_lt,pcs,SS_Matched_Action,100.0,696.8333,-675.8333,100.0,0.0,0.0,1.3235,22.1217,331.8254
+deterministic_mean_lt,perfumaria,"(s, S) Policy",91.0861,3340.5,-2935.1667,90.4762,2.8571,39.6667,9.4089,43.0847,646.2698
+deterministic_mean_lt,perfumaria,DDQN 4D Ablation (LT-Trained),99.4757,3541.1667,-3098.5,98.4127,0.4762,2.3333,4.072,108.7143,1630.7143
+deterministic_mean_lt,perfumaria,DDQN Baseline (4D),83.5206,5843.1667,-5471.5,85.1852,4.4444,73.3333,5.3842,69.0952,1036.4286
+deterministic_mean_lt,perfumaria,Lead-Time DDQN (8D),87.5655,3532.1667,-3142.5,86.7725,3.9683,55.3333,16.1679,24.3016,364.5238
+deterministic_mean_lt,perfumaria,ROP_Matched_Action,97.603,2198.6667,-1764.3333,96.2963,1.1111,10.6667,8.2239,52.8677,793.0159
+deterministic_mean_lt,perfumaria,Rule-Based ROP,99.4757,2316.0,-1873.3333,98.4127,0.4762,2.3333,6.3403,69.8201,1047.3016
+deterministic_mean_lt,perfumaria,SS_Matched_Action,87.0412,3813.8333,-3426.5,84.6561,4.6032,57.6667,13.1144,29.5397,443.0952
+deterministic_mean_lt,pet_shop,"(s, S) Policy",61.9167,8051.8333,-7804.1667,62.4339,11.2698,152.3333,17.9637,13.8148,207.2222
+deterministic_mean_lt,pet_shop,DDQN 4D Ablation (LT-Trained),97.9167,4030.8333,-3639.1667,97.3545,0.7937,8.3333,3.4156,114.7354,1721.0317
+deterministic_mean_lt,pet_shop,DDQN Baseline (4D),78.6667,6434.3333,-6119.6667,78.3069,6.5079,85.3333,4.576,68.8148,1032.2222
+deterministic_mean_lt,pet_shop,Lead-Time DDQN (8D),94.5833,1895.3333,-1517.0,92.5926,2.2222,21.6667,14.6856,25.7778,386.6667
+deterministic_mean_lt,pet_shop,ROP_Matched_Action,97.9167,2031.5,-1639.8333,97.3545,0.7937,8.3333,7.6408,51.2646,768.9683
+deterministic_mean_lt,pet_shop,Rule-Based ROP,97.9167,2751.6667,-2360.0,97.3545,0.7937,8.3333,5.3106,74.127,1111.9048
+deterministic_mean_lt,pet_shop,SS_Matched_Action,61.8333,8069.8333,-7822.5,62.963,11.1111,152.6667,17.8807,13.8571,207.8571
+deterministic_mean_lt,relogios_presentes,"(s, S) Policy",67.9438,17791.5,-17082.1667,62.963,11.1111,334.6667,21.1237,33.5926,503.8889
+deterministic_mean_lt,relogios_presentes,DDQN 4D Ablation (LT-Trained),84.1315,9148.6667,-8270.3333,70.3704,8.8889,165.6667,31.9733,27.4709,412.0635
+deterministic_mean_lt,relogios_presentes,DDQN Baseline (4D),77.235,12712.5,-11906.1667,68.254,9.5238,237.6667,30.7523,26.3228,394.8413
+deterministic_mean_lt,relogios_presentes,Lead-Time DDQN (8D),56.4496,22878.0,-22288.6667,27.5132,21.746,454.6667,129.1343,4.5926,68.8889
+deterministic_mean_lt,relogios_presentes,ROP_Matched_Action,83.2695,9581.1667,-8711.8333,73.545,7.9365,174.6667,32.2983,26.9153,403.7302
+deterministic_mean_lt,relogios_presentes,Rule-Based ROP,84.1315,9253.6667,-8375.3333,70.3704,8.8889,165.6667,28.5161,30.8042,462.0635
+deterministic_mean_lt,relogios_presentes,SS_Matched_Action,64.2082,19277.8333,-18607.5,59.2593,12.2222,373.6667,35.5212,18.873,283.0952
+deterministic_mean_lt,sinalizacao_e_seguranca,"(s, S) Policy",87.931,762.6667,-711.6667,94.709,1.5873,7.0,4.9986,13.1005,196.5079
+deterministic_mean_lt,sinalizacao_e_seguranca,DDQN 4D Ablation (LT-Trained),100.0,4891.6667,-4833.6667,100.0,0.0,0.0,0.3738,155.291,2329.3651
+deterministic_mean_lt,sinalizacao_e_seguranca,DDQN Baseline (4D),88.5057,2262.8333,-2211.5,93.6508,1.9048,6.6667,1.2223,61.254,918.8095
+deterministic_mean_lt,sinalizacao_e_seguranca,Lead-Time DDQN (8D),100.0,832.0,-774.0,100.0,0.0,0.0,2.2166,26.4127,396.1905
+deterministic_mean_lt,sinalizacao_e_seguranca,ROP_Matched_Action,100.0,983.6667,-925.6667,100.0,0.0,0.0,1.8729,31.2275,468.4127
+deterministic_mean_lt,sinalizacao_e_seguranca,Rule-Based ROP,100.0,932.1667,-874.1667,100.0,0.0,0.0,1.9772,29.5926,443.8889
+deterministic_mean_lt,sinalizacao_e_seguranca,SS_Matched_Action,88.5057,745.3333,-694.0,93.6508,1.9048,6.6667,4.7391,13.0794,196.1905
+deterministic_mean_lt,telefonia,"(s, S) Policy",84.4156,6111.1667,-5656.1667,82.5397,5.2381,84.0,7.5036,60.672,910.0794
+deterministic_mean_lt,telefonia,DDQN 4D Ablation (LT-Trained),92.3315,4487.8333,-3990.1667,87.3016,3.8095,41.3333,6.4744,76.8624,1152.9365
+deterministic_mean_lt,telefonia,DDQN Baseline (4D),67.5325,10783.6667,-10419.6667,73.545,7.9365,175.0,5.6387,64.5608,968.4127
+deterministic_mean_lt,telefonia,Lead-Time DDQN (8D),73.7786,7636.8333,-7239.1667,68.254,9.5238,141.3333,21.9781,18.1005,271.5079
+deterministic_mean_lt,telefonia,ROP_Matched_Action,85.838,5672.8333,-5210.1667,84.127,4.7619,76.3333,7.8509,58.9259,883.8889
+deterministic_mean_lt,telefonia,Rule-Based ROP,86.6419,5717.6667,-5250.6667,83.5979,4.9206,72.0,6.9665,67.2275,1008.4127
+deterministic_mean_lt,telefonia,SS_Matched_Action,81.5708,6371.6667,-5932.0,79.3651,6.1905,99.3333,9.8579,44.6032,669.0476
+deterministic_mean_lt,telefonia_fixa,"(s, S) Policy",100.0,705.5,-679.5,100.0,0.0,0.0,1.387,22.3968,335.9524
+deterministic_mean_lt,telefonia_fixa,DDQN 4D Ablation (LT-Trained),100.0,4322.3333,-4296.3333,100.0,0.0,0.0,0.1962,137.2169,2058.254
+deterministic_mean_lt,telefonia_fixa,DDQN Baseline (4D),96.1538,812.6667,-787.6667,98.9418,0.3175,1.0,1.1416,24.2116,363.1746
+deterministic_mean_lt,telefonia_fixa,Lead-Time DDQN (8D),100.0,822.6667,-796.6667,100.0,0.0,0.0,1.0614,26.1164,391.746
+deterministic_mean_lt,telefonia_fixa,ROP_Matched_Action,100.0,706.0,-680.0,100.0,0.0,0.0,1.3827,22.4127,336.1905
+deterministic_mean_lt,telefonia_fixa,Rule-Based ROP,100.0,698.8333,-672.8333,100.0,0.0,0.0,1.4212,22.1852,332.7778
+deterministic_mean_lt,telefonia_fixa,SS_Matched_Action,100.0,701.0,-675.0,100.0,0.0,0.0,1.4075,22.254,333.8095
+deterministic_mean_lt,utilidades_domesticas,"(s, S) Policy",62.5064,25455.3333,-24639.0,59.7884,12.0635,489.6667,26.4556,30.8571,462.8571
+deterministic_mean_lt,utilidades_domesticas,DDQN 4D Ablation (LT-Trained),75.1404,17138.1667,-16156.8333,61.9048,11.4286,324.6667,34.1633,28.7249,430.873
+deterministic_mean_lt,utilidades_domesticas,DDQN Baseline (4D),68.7596,21177.6667,-20279.6667,58.7302,12.381,408.0,36.3752,24.6878,370.3175
+deterministic_mean_lt,utilidades_domesticas,Lead-Time DDQN (8D),52.0163,31488.1667,-30808.8333,36.5079,19.0476,626.6667,138.2777,4.9153,73.7302
+deterministic_mean_lt,utilidades_domesticas,ROP_Matched_Action,73.8387,17972.6667,-17008.3333,66.6667,10.0,341.6667,34.1565,28.2328,423.4921
+deterministic_mean_lt,utilidades_domesticas,Rule-Based ROP,75.1404,17248.6667,-16267.3333,61.9048,11.4286,324.6667,30.4455,32.2328,483.4921
+deterministic_mean_lt,utilidades_domesticas,SS_Matched_Action,58.5248,27651.6667,-26887.3333,61.9048,11.4286,541.6667,42.3639,18.0423,270.6349

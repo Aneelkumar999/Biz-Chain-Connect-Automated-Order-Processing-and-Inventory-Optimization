@@ -29,6 +29,16 @@ from src.inventory_service import (
     prepare_uploaded_frame,
     reorder_decision,
 )
+from src.purchase_order_service import (
+    CapacityExceededError,
+    IdempotencyConflictError,
+    cancel_purchase_order,
+    create_purchase_order,
+    get_purchase_order,
+    list_purchase_orders,
+    process_due_deliveries,
+    receive_purchase_order,
+)
 from src.xgb_forecast import get_model_metadata
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +46,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    db.migrate_purchase_orders_table()
     db.seed_inventory_from_csv()
     yield
 
@@ -51,11 +62,31 @@ class Order(BaseModel):
     channel: str = "online"
 
 
-def _summary_rows(policy: str = "DQN") -> list[dict]:
-    return build_summary(db.inventory_rows_by_sku(), latest_feature_rows(), policy=policy)
+class PurchaseOrderCreate(BaseModel):
+    sku: str
+    qty: int
+    lead_time_days: int | None = None
+    created_at: str | None = None
+    idempotency_key: str | None = None
+    policy_source: str | None = "MANUAL"
+    notes: str | None = None
 
 
-def _forecast_record(sku: str, policy: str = "DQN") -> dict:
+class PurchaseOrderReceive(BaseModel):
+    received_at: str | None = None
+    force_early: bool = False
+
+
+class ProcessDeliveriesRequest(BaseModel):
+    as_of_date: str | None = None
+    sku: str | None = None
+
+
+def _summary_rows(policy: str = "DQN", as_of_date: str | None = None) -> list[dict]:
+    return build_summary(db.inventory_rows_by_sku(), latest_feature_rows(), policy=policy, as_of_date=as_of_date)
+
+
+def _forecast_record(sku: str, policy: str = "DQN", as_of_date: str | None = None) -> dict:
     rows = latest_feature_rows()
     match = rows[rows["sku"] == sku]
     if match.empty:
@@ -65,16 +96,23 @@ def _forecast_record(sku: str, policy: str = "DQN") -> dict:
     inventory = db.inventory_rows_by_sku().get(sku, {"on_hand": 0, "reserved": 0, "snapshot_date": None})
     available = max(0.0, inventory["on_hand"] - inventory["reserved"])
     lead_time = lead_times().get(sku, 7)
-    decision = reorder_decision(available, forecast, lead_time, sku=sku, policy=policy)
+    decision = reorder_decision(available, forecast, lead_time, sku=sku, policy=policy, as_of_date=as_of_date)
 
     return {
         "sku": sku,
         "forecasted_demand": round(forecast, 2),
+        "demand_std": decision.get("demand_std"),
         "reorder_point": decision["reorder_point"],
         "lead_time_days": lead_time,
         "on_hand": inventory["on_hand"],
         "reserved": inventory["reserved"],
         "available_inventory": int(available),
+        "outstanding_order_qty": decision.get("outstanding_order_qty", 0),
+        "in_transit_1_7": decision.get("in_transit_1_7", 0),
+        "in_transit_8_14": decision.get("in_transit_8_14", 0),
+        "in_transit_15_plus": decision.get("in_transit_15_plus", 0),
+        "inventory_position": decision.get("inventory_position", int(available)),
+        "available_capacity": decision.get("available_capacity", max(0, 200 - int(available))),
         "suggested_order_qty": decision["suggested_order_qty"],
         "action": decision["action"],
         "stock_status": decision["stock_status"],
@@ -87,6 +125,7 @@ def _forecast_record(sku: str, policy: str = "DQN") -> dict:
         "fallback_reason": decision.get("fallback_reason"),
         "dqn_action": decision.get("dqn_action"),
         "q_values": decision.get("q_values"),
+        "state_8d": decision.get("state_8d"),
         "recommendation_reason": decision.get("recommendation_reason"),
     }
 
@@ -109,15 +148,19 @@ def root():
 
 @app.get("/health")
 def health():
-    dqn = get_dqn_status()
+    dqn = get_dqn_status(state_dim=4)
+    dqn_lt = get_dqn_status(state_dim=8)
     xgb_meta = get_model_metadata()
     return {
-        "status": "ok" if dqn["model_loaded"] else "degraded",
+        "status": "ok" if (dqn["model_loaded"] and dqn_lt["model_loaded"]) else "degraded",
         "ddqn_status": dqn["status"],
         "model_loaded": dqn["model_loaded"],
         "model_version": dqn["model_version"],
+        "ddqn_leadtime_status": dqn_lt["status"],
+        "leadtime_model_loaded": dqn_lt["model_loaded"],
+        "leadtime_model_version": dqn_lt["model_version"],
         "forecast_model_version": xgb_meta.get("model_version"),
-        "error": dqn["error"],
+        "error": dqn["error"] or dqn_lt["error"],
     }
 
 
@@ -159,9 +202,12 @@ def ingest_order(o: Order):
 
 
 @app.get("/dashboard/summary")
-def dashboard_summary(policy: str = Query("DQN", description="Policy: 'DQN' (Reinforcement Learning) or 'RULE' (Heuristic)")):
+def dashboard_summary(
+    policy: str = Query("DQN", description="Policy: 'DQN', 'DDQN_LEADTIME', or 'RULE'"),
+    as_of_date: str | None = Query(None, description="Simulated reference date (YYYY-MM-DD)"),
+):
     """Inventory state and reorder recommendation for every SKU."""
-    return _summary_rows(policy=policy)
+    return _summary_rows(policy=policy, as_of_date=as_of_date)
 
 
 @app.post("/dashboard/custom_summary")
@@ -246,24 +292,31 @@ def inventory(sku: str, policy: str = Query("DQN")):
 
 
 @app.get("/forecast/{sku}")
-def forecast(sku: str, horizon: int = 7, policy: str = Query("DQN")):
+def forecast(sku: str, horizon: int = 7, policy: str = Query("DQN"), as_of_date: str | None = Query(None)):
     """Forecasted daily demand and the resulting reorder decision."""
-    record = _forecast_record(sku, policy=policy)
+    record = _forecast_record(sku, policy=policy, as_of_date=as_of_date)
     record["horizon"] = horizon
     return record
 
 
 @app.get("/reorder/{sku}")
-def reorder_api(sku: str, policy: str = Query("DQN")):
-    """Reorder recommendation for one SKU."""
-    record = _forecast_record(sku, policy=policy)
+def reorder_api(sku: str, policy: str = Query("DQN"), as_of_date: str | None = Query(None)):
+    """Reorder recommendation preview for one SKU (zero DB side effects)."""
+    record = _forecast_record(sku, policy=policy, as_of_date=as_of_date)
     return {
         "sku": record["sku"],
         "on_hand": record["on_hand"],
         "reserved": record["reserved"],
         "available_inventory": record["available_inventory"],
+        "outstanding_order_qty": record["outstanding_order_qty"],
+        "in_transit_1_7": record["in_transit_1_7"],
+        "in_transit_8_14": record["in_transit_8_14"],
+        "in_transit_15_plus": record["in_transit_15_plus"],
+        "inventory_position": record["inventory_position"],
+        "available_capacity": record["available_capacity"],
         "forecast_next_7_days": record["forecasted_demand"],
         "forecasted_demand": record["forecasted_demand"],
+        "demand_std": record["demand_std"],
         "reorder_point": record["reorder_point"],
         "lead_time_days": record["lead_time_days"],
         "suggested_order_quantity": record["suggested_order_qty"],
@@ -279,11 +332,84 @@ def reorder_api(sku: str, policy: str = Query("DQN")):
         "fallback_reason": record.get("fallback_reason"),
         "dqn_action": record.get("dqn_action"),
         "q_values": record.get("q_values"),
+        "state_8d": record.get("state_8d"),
         "recommendation_reason": record.get("recommendation_reason"),
         "days_of_supply": math.inf if record["forecasted_demand"] == 0 else round(
             record["available_inventory"] / record["forecasted_demand"], 1
         ),
     }
+
+
+@app.post("/purchase-orders")
+def create_po_endpoint(po: PurchaseOrderCreate):
+    """Explicitly create a simulated internal purchase order (supports idempotency_key)."""
+    try:
+        return create_purchase_order(
+            sku=po.sku,
+            qty=po.qty,
+            lead_time_days=po.lead_time_days,
+            created_at=po.created_at,
+            idempotency_key=po.idempotency_key,
+            policy_source=po.policy_source,
+            notes=po.notes,
+        )
+    except (IdempotencyConflictError, CapacityExceededError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/purchase-orders")
+def list_po_endpoint(sku: str | None = Query(None), status: str | None = Query(None)):
+    """List purchase orders, optionally filtered by SKU or status."""
+    try:
+        return list_purchase_orders(sku=sku, status=status)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/purchase-orders/{order_id}")
+def get_po_endpoint(order_id: str):
+    """Retrieve a single purchase order by its order_id."""
+    po = get_purchase_order(order_id)
+    if po is None:
+        raise HTTPException(status_code=404, detail="Purchase order not found")
+    return po
+
+
+@app.post("/purchase-orders/{order_id}/receive")
+def receive_po_endpoint(order_id: str, body: PurchaseOrderReceive | None = None):
+    """Receive an outstanding purchase order and atomically increment inventory."""
+    req = body or PurchaseOrderReceive()
+    try:
+        return receive_purchase_order(
+            order_id, received_at=req.received_at, force_early=req.force_early
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except CapacityExceededError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/purchase-orders/{order_id}/cancel")
+def cancel_po_endpoint(order_id: str):
+    """Cancel an outstanding purchase order."""
+    try:
+        return cancel_purchase_order(order_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/purchase-orders/process-deliveries")
+def process_deliveries_endpoint(body: ProcessDeliveriesRequest | None = None):
+    """Simulate delivery processing for all POs due on or before as_of_date."""
+    req = body or ProcessDeliveriesRequest()
+    received = process_due_deliveries(as_of_date=req.as_of_date, sku=req.sku)
+    return {"received_count": len(received), "received_orders": received}
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
