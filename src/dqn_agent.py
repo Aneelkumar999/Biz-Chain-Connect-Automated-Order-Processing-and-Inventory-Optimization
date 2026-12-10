@@ -140,3 +140,37 @@ class DQNAgent:
 
 # Expressive class alias
 DoubleDQNAgent = DQNAgent
+
+
+def load_ddqn_checkpoint(
+    checkpoint_path,
+    state_dim: int = 4,
+    action_dim: int = 6,
+    device: str = "cpu",
+) -> DoubleDQN:
+    """Strictly load a Double DQN checkpoint into the canonical 4D MLP architecture.
+
+    Raises FileNotFoundError if missing, or RuntimeError with a descriptive
+    message if the checkpoint keys or tensor shapes do not match ``strict=True``.
+    """
+    from pathlib import Path
+
+    path = Path(checkpoint_path)
+    if not path.exists():
+        raise FileNotFoundError(f"DDQN checkpoint not found: {path}")
+
+    state_dict = torch.load(path, map_location=device, weights_only=True)
+    if not isinstance(state_dict, dict):
+        raise RuntimeError(f"Invalid DDQN checkpoint format in {path}: expected state_dict dict")
+
+    model = DoubleDQN(state_dim=state_dim, action_dim=action_dim).to(device)
+    try:
+        model.load_state_dict(state_dict, strict=True)
+    except RuntimeError as exc:
+        raise RuntimeError(
+            f"Incompatible DDQN checkpoint '{path.name}' for canonical "
+            f"DoubleDQN(state_dim={state_dim}, action_dim={action_dim}): {exc}"
+        ) from exc
+
+    model.eval()
+    return model

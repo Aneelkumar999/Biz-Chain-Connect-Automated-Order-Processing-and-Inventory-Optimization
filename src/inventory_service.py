@@ -1,31 +1,30 @@
 """Inventory and demand services backing the FastAPI layer."""
 from __future__ import annotations
 
+import json
 import math
 from functools import lru_cache
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
-import xgboost as xgb
 
+from src.dqn_agent import load_ddqn_checkpoint
 from src.feature_engineering import (
     MODEL_FEATURES,
     add_sku_encoding,
+    build_sku_mapping,
     engineer_features,
     model_matrix,
 )
+from src.sku_encoder import load_sku_map
+from src.xgb_forecast import cached_predict_demand, get_model_metadata, load_models
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-FEATURE_FILE = BASE_DIR / "data" / "features" / "Time series features_ml.csv"
-INVENTORY_FILE = BASE_DIR / "data" / "inventory.csv"
+DAILY_FEATURE_FILE = BASE_DIR / "data" / "features" / "features_daily_by_sku.csv"
 PRODUCT_FILE = BASE_DIR / "data" / "product_master.csv"
-MODEL_FILE = BASE_DIR / "models" / "xgb_model.joblib"
-DQN_MODEL_FILE = BASE_DIR / "models" / "dqn_model.pt"
-
-# The model only ever saw SKUs whose 7-day-ahead demand cleared this floor.
-TRAIN_TARGET_FLOOR = 12
+DDQN_MODEL_FILE = BASE_DIR / "models" / "ddqn_baseline_v2.pt"
+DDQN_META_FILE = BASE_DIR / "models" / "ddqn_baseline_v2.json"
 
 SAFETY_DAYS = 7
 MIN_SAFETY_STOCK = 50
@@ -34,40 +33,31 @@ LOW_STOCK_THRESHOLD = 20
 
 
 @lru_cache(maxsize=1)
-def load_ensemble():
-    """Load the XGBoost ensemble (one booster per training seed)."""
-    loaded = joblib.load(MODEL_FILE)
-    models = loaded["model"] if isinstance(loaded, dict) else loaded
-    return list(models) if isinstance(models, list) else [models]
-
-
-@lru_cache(maxsize=1)
 def training_sku_ids() -> dict[str, int]:
-    """Reproduce the categorical SKU encoding used at training time.
-
-    ``train_xgb.py`` filters on ``target_7`` before encoding, so SKUs that never
-    clear the demand floor have no code and are served with ``-1``.
-    """
-    df = pd.read_csv(FEATURE_FILE, usecols=["sku", "target_7"])
-    kept = df[df["target_7"] > TRAIN_TARGET_FLOOR]
-    skus = sorted(kept["sku"].unique())
-    return {sku: i for i, sku in enumerate(skus)}
+    """Return the canonical 53-SKU mapping from Phase 1 model metadata."""
+    meta = get_model_metadata()
+    sku_ids = meta.get("sku_ids") or {}
+    if sku_ids:
+        return dict(sku_ids)
+    df = pd.read_csv(DAILY_FEATURE_FILE, usecols=["sku"])
+    return build_sku_mapping(df["sku"])
 
 
 @lru_cache(maxsize=1)
 def latest_feature_rows() -> pd.DataFrame:
-    """Most recent engineered feature row per SKU."""
-    df = pd.read_csv(FEATURE_FILE)
-    df["date"] = pd.to_datetime(df["date"])
-    df = df.sort_values(["sku", "date"])
-    latest = df.groupby("sku", as_index=False).tail(1).reset_index(drop=True)
+    """Most recent engineered feature row per SKU using the canonical Phase 1 recipe."""
+    raw = pd.read_csv(DAILY_FEATURE_FILE)
+    engineered = engineer_features(raw)
+    engineered = engineered.dropna(subset=[c for c in MODEL_FEATURES if c != "sku_id"])
+    engineered = engineered.sort_values(["sku", "date"])
+    latest = engineered.groupby("sku", as_index=False).tail(1).reset_index(drop=True)
     return add_sku_encoding(latest, training_sku_ids())
 
 
 @lru_cache(maxsize=1)
 def recent_demand_std() -> dict[str, float]:
     """Standard deviation of the last 14 days of demand, per SKU."""
-    df = pd.read_csv(FEATURE_FILE, usecols=["sku", "date", "qty"])
+    df = pd.read_csv(DAILY_FEATURE_FILE, usecols=["sku", "date", "qty"])
     df["date"] = pd.to_datetime(df["date"])
     df = df.sort_values(["sku", "date"])
     recent = df.groupby("sku").tail(14)
@@ -75,16 +65,13 @@ def recent_demand_std() -> dict[str, float]:
 
 
 def predict_demand(feature_df: pd.DataFrame) -> np.ndarray:
-    """Predict daily demand (units/day) for each row of ``feature_df``.
-
-    The ensemble is trained on ``log1p`` of a smoothed demand target, so the
-    log-space average is inverted back to units.
-    """
+    """Predict daily average demand (units/day) via the shared Phase 1 interface."""
+    load_models()
     matrix = model_matrix(feature_df)
-    dmat = xgb.DMatrix(matrix)
-    models = load_ensemble()
-    log_preds = np.mean([m.predict(dmat) for m in models], axis=0)
-    return np.maximum(0.0, np.expm1(log_preds))
+    return np.array(
+        [cached_predict_demand(tuple(float(v) for v in row)) for row in matrix],
+        dtype=np.float32,
+    )
 
 
 @lru_cache(maxsize=1)
@@ -94,37 +81,62 @@ def lead_times() -> dict[str, int]:
     return {row.sku: int(row.lead_time_days) for row in df.itertuples()}
 
 
-@lru_cache(maxsize=1)
-def load_dqn_model():
-    """Load the trained PyTorch Double Deep Q-Network (Option B) model."""
-    target_file = DQN_MODEL_FILE
-    if not target_file.exists():
-        target_file = BASE_DIR / "models" / "double_dqn_model.pt"
-    if not target_file.exists():
-        return None
-    try:
-        import torch
-        from src.dqn_agent import DoubleDQN
+def get_ddqn_metadata() -> dict:
+    """Load metadata for the canonical 4D Double DQN checkpoint if present."""
+    if DDQN_META_FILE.exists():
+        with open(DDQN_META_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
 
-        model = DoubleDQN(state_dim=4, action_dim=6)
-        state_dict = torch.load(target_file, map_location="cpu", weights_only=True)
-        model.load_state_dict(state_dict)
-        model.eval()
-        return model
-    except Exception as e:
-        print(f"Warning: Double DQN model could not be loaded ({e}), using rule fallback.")
-        return None
+
+@lru_cache(maxsize=4)
+def get_dqn_status(checkpoint_path: str | None = None) -> dict:
+    """Load the canonical 4D DDQN model strictly and report explicit status."""
+    target = Path(checkpoint_path) if checkpoint_path else DDQN_MODEL_FILE
+    meta = get_ddqn_metadata()
+    version = meta.get("model_version", "ddqn_baseline_v2") if target == DDQN_MODEL_FILE else target.stem
+
+    if not target.exists():
+        return {
+            "status": "unavailable",
+            "model_loaded": False,
+            "model_version": None,
+            "checkpoint": str(target),
+            "error": f"DDQN checkpoint not found: {target}",
+            "model": None,
+        }
+
+    try:
+        model = load_ddqn_checkpoint(target, state_dim=4, action_dim=6, device="cpu")
+        return {
+            "status": "loaded",
+            "model_loaded": True,
+            "model_version": version,
+            "checkpoint": str(target),
+            "error": None,
+            "model": model,
+        }
+    except Exception as exc:
+        return {
+            "status": "invalid_checkpoint",
+            "model_loaded": False,
+            "model_version": None,
+            "checkpoint": str(target),
+            "error": str(exc),
+            "model": None,
+        }
+
+
+def load_dqn_model(checkpoint_path: str | None = None):
+    """Return the strictly loaded DDQN PyTorch module, or None if unavailable/invalid."""
+    return get_dqn_status(checkpoint_path)["model"]
 
 
 @lru_cache(maxsize=1)
 def get_sku_map_info():
     """Mapping of SKU name to integer code and maximum code for normalization."""
-    try:
-        from src.sku_encoder import load_sku_map
-        sku_to_id, _, max_sku_id = load_sku_map()
-        return sku_to_id, max(1, max_sku_id)
-    except Exception:
-        return {}, 1
+    sku_to_id, _, max_sku_id = load_sku_map()
+    return sku_to_id, max(1, max_sku_id)
 
 
 def stock_status(available: float) -> str:
@@ -136,73 +148,115 @@ def stock_status(available: float) -> str:
     return "OK"
 
 
+def build_rl_state(
+    sku: str,
+    available: float,
+    forecast: float,
+    demand_std: float | None = None,
+) -> np.ndarray:
+    """Construct the canonical 4D DDQN state: [inventory, forecast, demand_std, sku_norm]."""
+    sku_to_id, max_sku_id = get_sku_map_info()
+    std_val = float(demand_std) if demand_std is not None else float(recent_demand_std().get(sku, 0.0))
+    sku_norm = float(sku_to_id.get(sku, 0) / max_sku_id)
+    inv_clamped = max(0.0, min(float(available), 200.0))
+    return np.array([inv_clamped, float(forecast), std_val, sku_norm], dtype=np.float32)
+
+
 def dqn_reorder_decision(
     sku: str,
     available: float,
     forecast: float,
     lead_time_days: int = 7,
     demand_std: float | None = None,
+    checkpoint_path: str | None = None,
+    allow_fallback: bool = True,
 ) -> dict:
-    """Evaluate replenishment via Option B: Deep Q-Network Reinforcement Learning."""
-    dqn_model = load_dqn_model()
+    """Evaluate replenishment via canonical 4D Double DQN with explicit fallback reporting."""
+    status_info = get_dqn_status(checkpoint_path)
+    dqn_model = status_info["model"]
+
     safety_stock = max(MIN_SAFETY_STOCK, forecast * SAFETY_DAYS)
     reorder_point = forecast * lead_time_days + safety_stock
-    target_stock = reorder_point + forecast * TARGET_COVER_DAYS
     days_of_supply = round(available / forecast, 1) if forecast > 0 else 999.0
-    status = stock_status(available)
+    inv_status = stock_status(available)
 
     if dqn_model is None:
-        # Fallback to Option A if DQN is unavailable
-        return rule_based_reorder_decision(available, forecast, lead_time_days)
+        if not allow_fallback:
+            raise RuntimeError(status_info["error"] or "DDQN model unavailable")
+        fb = rule_based_reorder_decision(available, forecast, lead_time_days)
+        fb.update({
+            "requested_policy": "DQN",
+            "policy": "Rule-Based Fallback",
+            "decision_source": "Rule-Based Fallback",
+            "model_version": None,
+            "model_loaded": False,
+            "fallback_used": True,
+            "fallback_reason": f"{status_info['status']}: {status_info['error']}",
+            "dqn_action": None,
+            "q_values": None,
+        })
+        return fb
 
     try:
         import torch
 
-        sku_to_id, max_sku_id = get_sku_map_info()
-        std_val = float(demand_std) if demand_std is not None else float(recent_demand_std().get(sku, 0.0))
-        sku_norm = float(sku_to_id.get(sku, 0) / max_sku_id)
-
-        # 4-dimensional state: [inventory, forecast, demand_std, sku_id_norm]
-        # Inventory is clamped to 200.0 to match the InventoryEnv observation space Box(low=0, high=200)
-        inv_clamped = max(0.0, min(float(available), 200.0))
-        state = torch.FloatTensor([inv_clamped, float(forecast), std_val, sku_norm]).unsqueeze(0)
+        state_np = build_rl_state(sku, available, forecast, demand_std=demand_std)
+        state = torch.FloatTensor(state_np).unsqueeze(0)
         with torch.no_grad():
             q_vals = dqn_model(state)
             action = int(torch.argmax(q_vals).item())
             q_list = [round(float(q), 2) for q in q_vals[0].tolist()]
 
+        suggested = int(action * 10)
+        act_str = "REORDER" if action > 0 else "OK"
         if action > 0:
-            act_str = "REORDER"
-            # Double DQN action scaled batch vs target deficit
-            suggested = max(action * 10, math.ceil(max(1.0, target_stock - available)))
             reason = (
-                f"Double DQN Agent Policy REORDER: Action {action} (batch {action * 10}u), "
-                f"Q-value {max(q_list):.1f}, {days_of_supply}d supply"
+                f"Double DQN Policy REORDER: Action {action} ({suggested} units), "
+                f"Q-value {max(q_list):.2f}, {days_of_supply}d supply"
             )
         else:
-            act_str = "OK"
-            suggested = 0
-            reason = f"Double DQN Agent Policy HOLD: Action 0 (holding cost optimal), {days_of_supply}d supply"
+            reason = (
+                f"Double DQN Policy HOLD: Action 0 (0 units), "
+                f"Q-value {max(q_list):.2f}, {days_of_supply}d supply"
+            )
 
         return {
             "reorder_point": round(reorder_point, 2),
-            "suggested_order_qty": int(suggested),
+            "suggested_order_qty": suggested,
             "days_of_supply": days_of_supply,
             "action": act_str,
-            "stock_status": status,
+            "stock_status": inv_status,
+            "requested_policy": "DQN",
             "policy": "Double DQN",
+            "decision_source": "Double DQN",
+            "model_version": status_info["model_version"],
+            "model_loaded": True,
+            "fallback_used": False,
+            "fallback_reason": None,
             "dqn_action": action,
             "q_values": q_list,
             "recommendation_reason": reason,
         }
-    except Exception as e:
-        fallback = rule_based_reorder_decision(available, forecast, lead_time_days)
-        fallback["policy"] = "RULE (Fallback)"
-        return fallback
+    except Exception as exc:
+        if not allow_fallback:
+            raise RuntimeError(f"DDQN inference_error: {exc}") from exc
+        fb = rule_based_reorder_decision(available, forecast, lead_time_days)
+        fb.update({
+            "requested_policy": "DQN",
+            "policy": "Rule-Based Fallback",
+            "decision_source": "Rule-Based Fallback",
+            "model_version": status_info["model_version"],
+            "model_loaded": status_info["model_loaded"],
+            "fallback_used": True,
+            "fallback_reason": f"inference_error: {exc}",
+            "dqn_action": None,
+            "q_values": None,
+        })
+        return fb
 
 
 def rule_based_reorder_decision(available: float, forecast: float, lead_time_days: int) -> dict:
-    """Option A: Deterministic Safety Stock & Reorder Point heuristic."""
+    """Deterministic Safety Stock & Reorder Point heuristic."""
     safety_stock = max(MIN_SAFETY_STOCK, forecast * SAFETY_DAYS)
     reorder_point = forecast * lead_time_days + safety_stock
     target_stock = reorder_point + forecast * TARGET_COVER_DAYS
@@ -225,7 +279,15 @@ def rule_based_reorder_decision(available: float, forecast: float, lead_time_day
         "days_of_supply": days_of_supply,
         "action": action,
         "stock_status": stock_status(available),
+        "requested_policy": "RULE",
         "policy": "RULE",
+        "decision_source": "RULE",
+        "model_version": None,
+        "model_loaded": False,
+        "fallback_used": False,
+        "fallback_reason": None,
+        "dqn_action": None,
+        "q_values": None,
         "recommendation_reason": reason,
     }
 
@@ -236,15 +298,15 @@ def reorder_decision(
     lead_time_days: int,
     sku: str | None = None,
     policy: str = "Double DQN",
+    allow_fallback: bool = True,
 ) -> dict:
-    """Apply the reorder policy (Option B: Double DQN by default, Option A: RULE as fallback/comparison)."""
-    if hasattr(policy, "default"):
-        policy_str = str(policy.default)
-    else:
-        policy_str = str(policy) if policy is not None else "Double DQN"
+    """Apply the reorder policy (Double DQN by default, or RULE)."""
+    policy_str = str(policy.default) if hasattr(policy, "default") else (str(policy) if policy is not None else "Double DQN")
     p = policy_str.upper()
     if p in ("DQN", "DDQN", "DOUBLE_DQN", "DOUBLE DQN") and sku is not None:
-        return dqn_reorder_decision(sku, available, forecast, lead_time_days)
+        return dqn_reorder_decision(
+            sku, available, forecast, lead_time_days, allow_fallback=allow_fallback
+        )
     return rule_based_reorder_decision(available, forecast, lead_time_days)
 
 
@@ -300,11 +362,7 @@ COLUMN_ALIASES = {
 
 
 def prepare_uploaded_frame(df: pd.DataFrame) -> pd.DataFrame:
-    """Normalise an uploaded dataset into the frame the feature pipeline expects.
-
-    Accepts common e-commerce column names and collapses raw transactions into
-    one row per SKU and day before features are engineered.
-    """
+    """Normalise an uploaded dataset into the frame the feature pipeline expects."""
     df = df.copy()
     df.columns = [str(c).strip() for c in df.columns]
 

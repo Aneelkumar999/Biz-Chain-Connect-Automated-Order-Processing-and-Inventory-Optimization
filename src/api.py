@@ -23,11 +23,13 @@ from src.inventory_service import (
     build_summary,
     features_from_raw,
     forecast_for_features,
+    get_dqn_status,
     latest_feature_rows,
     lead_times,
     prepare_uploaded_frame,
     reorder_decision,
 )
+from src.xgb_forecast import get_model_metadata
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -76,7 +78,13 @@ def _forecast_record(sku: str, policy: str = "DQN") -> dict:
         "suggested_order_qty": decision["suggested_order_qty"],
         "action": decision["action"],
         "stock_status": decision["stock_status"],
+        "requested_policy": decision.get("requested_policy", policy),
         "policy": decision.get("policy", policy),
+        "decision_source": decision.get("decision_source", decision.get("policy", policy)),
+        "model_version": decision.get("model_version"),
+        "model_loaded": decision.get("model_loaded", False),
+        "fallback_used": decision.get("fallback_used", False),
+        "fallback_reason": decision.get("fallback_reason"),
         "dqn_action": decision.get("dqn_action"),
         "q_values": decision.get("q_values"),
         "recommendation_reason": decision.get("recommendation_reason"),
@@ -101,7 +109,16 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    dqn = get_dqn_status()
+    xgb_meta = get_model_metadata()
+    return {
+        "status": "ok" if dqn["model_loaded"] else "degraded",
+        "ddqn_status": dqn["status"],
+        "model_loaded": dqn["model_loaded"],
+        "model_version": dqn["model_version"],
+        "forecast_model_version": xgb_meta.get("model_version"),
+        "error": dqn["error"],
+    }
 
 
 @app.post("/orders")
@@ -216,8 +233,15 @@ def inventory(sku: str, policy: str = Query("DQN")):
         "last_updated": inv["snapshot_date"],
         "reorder_point": decision["reorder_point"],
         "forecasted_demand": round(forecast, 2),
+        "requested_policy": decision.get("requested_policy", policy),
         "policy": decision.get("policy", policy),
+        "decision_source": decision.get("decision_source", decision.get("policy", policy)),
+        "model_version": decision.get("model_version"),
+        "model_loaded": decision.get("model_loaded", False),
+        "fallback_used": decision.get("fallback_used", False),
+        "fallback_reason": decision.get("fallback_reason"),
         "dqn_action": decision.get("dqn_action"),
+        "suggested_order_qty": decision["suggested_order_qty"],
     }
 
 
@@ -247,6 +271,12 @@ def reorder_api(sku: str, policy: str = Query("DQN")):
         "action": record["action"],
         "stock_status": record["stock_status"],
         "policy": record.get("policy", policy),
+        "requested_policy": record.get("requested_policy", policy),
+        "decision_source": record.get("decision_source", record.get("policy", policy)),
+        "model_version": record.get("model_version"),
+        "model_loaded": record.get("model_loaded", False),
+        "fallback_used": record.get("fallback_used", False),
+        "fallback_reason": record.get("fallback_reason"),
         "dqn_action": record.get("dqn_action"),
         "q_values": record.get("q_values"),
         "recommendation_reason": record.get("recommendation_reason"),

@@ -1,0 +1,62 @@
+{
+  "model_version": "ddqn_baseline_v2",
+  "checkpoint_file": "models/ddqn_baseline_v2.pt",
+  "training_log_file": "metrics/phase2_ddqn_training_log.csv",
+  "algorithm": "Double Deep Q-Network (Double DQN)",
+  "architecture": "MLP(4 -> 128 -> ReLU -> 128 -> ReLU -> 6)",
+  "state_dimension": 4,
+  "state_feature_names": [
+    "inventory",
+    "forecast",
+    "demand_std",
+    "sku_norm"
+  ],
+  "state_feature_order": {
+    "inventory": 0,
+    "forecast": 1,
+    "demand_std": 2,
+    "sku_norm": 3
+  },
+  "action_dimension": 6,
+  "action_mapping": {
+    "0": 0,
+    "1": 10,
+    "2": 20,
+    "3": 30,
+    "4": 40,
+    "5": 50
+  },
+  "normalization_method": "inventory clamped to [0, 200]; sku_norm = sku_id / max_sku_id in [0, 1]",
+  "training_episodes": 120,
+  "best_checkpoint_episode": 60,
+  "hyperparameters": {
+    "lr": 0.0005,
+    "gamma": 0.95,
+    "batch_size": 64,
+    "min_replay_size": 200,
+    "tau": 0.005,
+    "memory_maxlen": 20000,
+    "epsilon_start": 1.0,
+    "epsilon_decay": 0.985,
+    "epsilon_min": 0.05,
+    "loss_fn": "SmoothL1Loss",
+    "optimizer": "Adam",
+    "grad_clip_norm": 10.0,
+    "episode_horizon_days": 90
+  },
+  "random_seeds": {
+    "python": 42,
+    "numpy": 42,
+    "torch": 42,
+    "eval_base_seed": 3000
+  },
+  "training_date": "2026-12-10T15:14:19.762464+00:00",
+  "environment_version": "InventoryEnv-v1 (4D state, 0-day lead time baseline)",
+  "forecast_model_version": "xgb_model_v2 (2.0.0)",
+  "evaluation_metrics": {
+    "reward": -1032.6666666666667,
+    "stockouts_per_month": 0.04444444444444444,
+    "turnover": 10.315937689997922,
+    "holding_cost_k_per_month": 0.49160000000000004
+  }
+}
