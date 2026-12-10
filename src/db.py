@@ -90,6 +90,25 @@ def migrate_purchase_orders_table(target_engine=None) -> None:
             )
         )
 
+def ensure_inventory_table(target_engine=None) -> None:
+    """Create the inventory table if it does not exist."""
+    eng = target_engine or engine
+
+    with eng.begin() as conn:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE IF NOT EXISTS inventory (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    date TEXT,
+                    sku TEXT,
+                    warehouse TEXT,
+                    on_hand INTEGER,
+                    reserved INTEGER
+                )
+                """
+            )
+        )
 
 def seed_inventory_from_csv(csv_path: Path | None = None) -> int:
     """Load the warehouse snapshot into the inventory table.
@@ -97,6 +116,9 @@ def seed_inventory_from_csv(csv_path: Path | None = None) -> int:
     The table is append-only here: existing rows are left untouched so live
     order intake is never overwritten by a reload.
     """
+
+    ensure_inventory_table()
+
     csv_path = csv_path or (PROJECT_ROOT / "data" / "inventory.csv")
     if not csv_path.exists():
         return 0
