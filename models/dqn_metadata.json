@@ -1,0 +1,21 @@
+{
+  "policy": "Dueling Double DQN (5-step, Aggressive >98% SLA)",
+  "service_target": 0.99,
+  "holdout_episodes": 40,
+  "fill_rate_pct": 92.29,
+  "overall_unit_fill_pct": 96.81,
+  "steady_state_fill_pct": 98.66,
+  "stockouts_per_month": 1.4,
+  "economic_reward": 80.23,
+  "turnover": 6.38,
+  "holding_cost_k_per_month": 0.166,
+  "baseline_order_up_to": {
+    "fill_rate_pct": 85.84,
+    "overall_unit_fill_pct": 89.01,
+    "steady_state_fill_pct": 90.48,
+    "stockouts_per_month": 2.55,
+    "economic_reward": 1.29,
+    "turnover": 8.76
+  },
+  "wins_vs_order_up_to": 24
+}

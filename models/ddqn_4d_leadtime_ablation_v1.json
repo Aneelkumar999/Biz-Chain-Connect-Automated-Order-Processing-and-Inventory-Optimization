@@ -1,0 +1,14 @@
+{
+  "model_version": "ddqn_4d_leadtime_ablation_v1",
+  "state_dimension": 4,
+  "state_features": [
+    "on_hand_norm",
+    "forecast_norm",
+    "demand_std_norm",
+    "sku_norm"
+  ],
+  "training_episodes": 150,
+  "best_checkpoint_episode": 90,
+  "seed": 42,
+  "training_date": "2026-12-10T15:41:18.137584+00:00"
+}

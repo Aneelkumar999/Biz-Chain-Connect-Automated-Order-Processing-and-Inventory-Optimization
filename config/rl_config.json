@@ -1,0 +1,28 @@
+{
+  "environment": {
+    "max_inventory": 200,
+    "episode_horizon_days": 90,
+    "action_step_units": 10,
+    "num_actions": 6
+  },
+  "reward": {
+    "unit_sales_reward": 1.0,
+    "holding_cost_per_unit": 0.5,
+    "stockout_penalty_per_unit": 50.0,
+    "ordering_cost_per_order": 0.0,
+    "reward_scale": 1.0,
+    "notes": "Retains documented historical InventoryEnv cost parameters (sales - 0.5*on_hand - 50*unmet_demand) with zero invented ordering fee."
+  },
+  "state_normalization": {
+    "on_hand_scale": 200.0,
+    "forecast_scale": 50.0,
+    "demand_std_scale": 25.0,
+    "in_transit_scale": 200.0,
+    "lead_time_scale": 30.0
+  },
+  "lead_time": {
+    "source_file": "data/lead_times.csv",
+    "min_lead_time_days": 1,
+    "variable_distribution_assumption": "Parametric truncated Normal N(lead_time_days, lead_time_std) rounded and clamped >= 1 when variable_lead_time=True; raw supplier delivery timestamps are unavailable."
+  }
+}

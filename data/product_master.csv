@@ -1,0 +1,54 @@
+sku,category,lead_time_days,supplier_id,product_name
+agro_industria_e_comercio,D,10,SEL_e59aa562,Agro Industria E Comercio
+alimentos,C,7,SEL_16090f2c,Alimentos
+alimentos_bebidas,C,9,SEL_282f23a9,Alimentos Bebidas
+artes,D,10,SEL_c31eff83,Artes
+artigos_de_natal,D,13,SEL_113e3a78,Artigos De Natal
+audio,C,11,SEL_7040e82f,Audio
+automotivo,A,10,SEL_8581055c,Automotivo
+bebes,A,10,SEL_855668e0,Bebes
+bebidas,C,8,SEL_e9779976,Bebidas
+beleza_saude,A,9,SEL_cc419e06,Beleza Saude
+brinquedos,A,9,SEL_46dc3b2c,Brinquedos
+cama_mesa_banho,A,10,SEL_4a3ca931,Cama Mesa Banho
+casa_conforto,C,11,SEL_4a3ca931,Casa Conforto
+casa_construcao,B,11,SEL_213b25e6,Casa Construcao
+climatizacao,C,9,SEL_7a241947,Climatizacao
+consoles_games,B,11,SEL_37515688,Consoles Games
+construcao_ferramentas_construcao,B,9,SEL_6860153b,Construcao Ferramentas Construcao
+construcao_ferramentas_ferramentas,D,11,SEL_c8467937,Construcao Ferramentas Ferramentas
+construcao_ferramentas_iluminacao,C,8,SEL_d6b1ce66,Construcao Ferramentas Iluminacao
+construcao_ferramentas_jardim,D,10,SEL_8bb48dc1,Construcao Ferramentas Jardim
+construcao_ferramentas_seguranca,D,9,SEL_4a3ccda3,Construcao Ferramentas Seguranca
+cool_stuff,A,10,SEL_7a67c85e,Cool Stuff
+eletrodomesticos,B,9,SEL_d91fb3b7,Eletrodomesticos
+eletrodomesticos_2,D,11,SEL_e882b2a2,Eletrodomesticos 2
+eletronicos,B,11,SEL_8b321bb6,Eletronicos
+eletroportateis,B,9,SEL_4e7c18b9,Eletroportateis
+esporte_lazer,A,10,SEL_218d46b8,Esporte Lazer
+fashion_bolsas_e_acessorios,B,9,SEL_6560211a,Fashion Bolsas E Acessorios
+fashion_calcados,C,14,SEL_7142540d,Fashion Calcados
+fashion_roupa_masculina,D,11,SEL_aaed1309,Fashion Roupa Masculina
+fashion_underwear_e_moda_praia,D,11,SEL_a6fe7de3,Fashion Underwear E Moda Praia
+ferramentas_jardim,A,12,SEL_1f50f920,Ferramentas Jardim
+industria_comercio_e_negocios,C,8,SEL_0dd18406,Industria Comercio E Negocios
+informatica_acessorios,A,11,SEL_85d9eb9d,Informatica Acessorios
+instrumentos_musicais,B,10,SEL_f5a590cf,Instrumentos Musicais
+livros_interesse_geral,B,10,SEL_527801b5,Livros Interesse Geral
+livros_tecnicos,C,9,SEL_ba143b05,Livros Tecnicos
+malas_acessorios,B,9,SEL_dbc22125,Malas Acessorios
+market_place,C,10,SEL_aae3bfea,Market Place
+moveis_cozinha_area_de_servico_jantar_e_jardim,C,9,SEL_f80edd2c,Moveis Cozinha Area De Servico Jantar E Jardim
+moveis_decoracao,A,11,SEL_1025f0e2,Moveis Decoracao
+moveis_escritorio,B,19,SEL_7c67e144,Moveis Escritorio
+moveis_quarto,D,11,SEL_3ade81da,Moveis Quarto
+moveis_sala,C,12,SEL_701938c4,Moveis Sala
+papelaria,B,10,SEL_3d871de0,Papelaria
+pcs,D,11,SEL_53243585,Pcs
+perfumaria,A,9,SEL_cc419e06,Perfumaria
+pet_shop,B,9,SEL_66922902,Pet Shop
+relogios_presentes,A,10,SEL_6560211a,Relogios Presentes
+sinalizacao_e_seguranca,D,9,SEL_55d3daac,Sinalizacao E Seguranca
+telefonia,A,11,SEL_ea8482cd,Telefonia
+telefonia_fixa,D,11,SEL_b76dba6c,Telefonia Fixa
+utilidades_domesticas,A,9,SEL_53e4c6e0,Utilidades Domesticas
