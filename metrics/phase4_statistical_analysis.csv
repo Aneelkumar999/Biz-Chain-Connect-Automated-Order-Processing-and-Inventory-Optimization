@@ -1,0 +1,55 @@
+comparison,metric_family,metric,n_skus,mean_diff,std_diff,boot_ci95_low,boot_ci95_high,wilcoxon_stat,wilcoxon_pvalue_raw,cohens_dz,wilcoxon_pvalue_holm,significant_holm_p05
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),primary,unit_fill_rate_pct,53,1.0093,7.7744,-1.1616,3.057,395.0,0.16674917828607672,0.1298,0.33349835657215343,False
+Lead-Time DDQN (8D) vs Rule-Based ROP,primary,unit_fill_rate_pct,53,-6.9855,7.5122,-9.0364,-5.0862,16.0,7.81971717398838e-08,-0.9299,2.345915152196514e-07,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",primary,unit_fill_rate_pct,53,0.5767,11.099,-2.2848,3.6529,480.0,0.6720861997441971,0.052,0.6720861997441971,False
+DDQN Baseline (4D) vs Rule-Based ROP,primary,unit_fill_rate_pct,53,-7.9948,5.9621,-9.5953,-6.3861,1.0,3.763115385339306e-09,-1.3409,2.2578692312035838e-08,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,primary,unit_fill_rate_pct,53,-6.7815,7.2418,-8.7899,-4.934,8.0,4.376004249246007e-08,-0.9364,1.7504016996984027e-07,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),primary,unit_fill_rate_pct,53,-7.8809,7.4381,-9.9644,-5.9741,0.0,1.6474080993099817e-08,-1.0595,8.237040496549908e-08,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),primary,total_inventory_cost,53,-644.4403,2579.6511,-1253.6801,100.7326,247.0,3.3609578736368436e-05,-0.2498,0.00010082873620910531,True
+Lead-Time DDQN (8D) vs Rule-Based ROP,primary,total_inventory_cost,53,1285.739,3095.3675,560.9443,2182.9484,165.0,1.4344635492208153e-05,0.4154,5.737854196883261e-05,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",primary,total_inventory_cost,53,220.8365,2375.2302,-394.1925,862.6788,440.0,0.12902229488454978,0.093,0.12902229488454978,False
+DDQN Baseline (4D) vs Rule-Based ROP,primary,total_inventory_cost,53,1930.1792,1374.2185,1571.1774,2308.4742,2.0,2.6764421333021773e-10,1.4046,1.6058652799813064e-09,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,primary,total_inventory_cost,53,1299.2579,2944.7307,601.8885,2165.0864,120.0,1.5861563241857392e-06,0.4412,7.930781620928696e-06,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),primary,total_inventory_cost,53,-1336.283,4152.8731,-2340.583,-132.4998,335.0,0.0007558471997678773,-0.3218,0.0015116943995357546,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),primary,total_reward,53,636.1447,2625.8013,-124.0575,1259.0948,250.0,3.772937715270267e-05,0.2423,0.000113188131458108,True
+Lead-Time DDQN (8D) vs Rule-Based ROP,primary,total_reward,53,-1318.8459,3160.594,-2242.1386,-576.3035,160.0,1.1345427431670955e-05,-0.4173,4.538170972668382e-05,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",primary,total_reward,53,-227.9119,2426.4135,-903.1021,393.129,436.0,0.11899759702380387,-0.0939,0.11899759702380387,False
+DDQN Baseline (4D) vs Rule-Based ROP,primary,total_reward,53,-1954.9906,1404.7628,-2342.3322,-1597.5185,2.0,2.6764421333021773e-10,-1.3917,1.6058652799813064e-09,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,primary,total_reward,53,-1330.4088,3007.1977,-2207.9969,-611.5457,117.0,1.3596317916202175e-06,-0.4424,6.798158958101087e-06,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),primary,total_reward,53,1302.9434,4215.6388,93.9207,2309.6755,340.0,0.0008866840890022674,0.3091,0.0017733681780045347,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),secondary,cycle_service_level_pct,53,-1.2579,8.8214,-3.7639,0.9584,509.5,0.9279958652891159,-0.1426,0.9279958652891159,False
+Lead-Time DDQN (8D) vs Rule-Based ROP,secondary,cycle_service_level_pct,53,-6.8384,9.4642,-9.5637,-4.4921,23.0,8.258699128193787e-08,-0.7226,2.477609738458136e-07,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",secondary,cycle_service_level_pct,53,-1.5274,11.1747,-4.4624,1.3976,400.0,0.18448567681048433,-0.1367,0.36897135362096867,False
+DDQN Baseline (4D) vs Rule-Based ROP,secondary,cycle_service_level_pct,53,-5.5805,5.122,-6.9981,-4.2528,10.0,4.504135041320102e-09,-1.0895,2.7024810247920612e-08,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,secondary,cycle_service_level_pct,53,-6.9582,9.7806,-9.6835,-4.5223,0.0,3.434117217632341e-08,-0.7114,1.3736468870529365e-07,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),secondary,cycle_service_level_pct,53,-7.2876,9.0589,-9.8732,-5.0215,6.5,2.6052070583708155e-08,-0.8045,1.3026035291854078e-07,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),secondary,stockouts_per_month,53,0.3773,2.6464,-0.2755,1.1231,509.0,0.9235557949342535,0.1426,0.9235557949342535,False
+Lead-Time DDQN (8D) vs Rule-Based ROP,secondary,stockouts_per_month,53,2.0515,2.8392,1.3507,2.8482,22.5,8.105995456821476e-08,0.7226,2.431798637046443e-07,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",secondary,stockouts_per_month,53,0.4582,3.3524,-0.4343,1.3567,403.0,0.19616737016046581,0.1367,0.39233474032093163,False
+DDQN Baseline (4D) vs Rule-Based ROP,secondary,stockouts_per_month,53,1.6742,1.5366,1.2698,2.0934,9.5,4.400683166011543e-09,1.0895,2.640409899606926e-08,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,secondary,stockouts_per_month,53,2.0874,2.9342,1.3656,2.935,0.0,3.547989199393842e-08,0.7114,1.419195679757537e-07,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),secondary,stockouts_per_month,53,2.1863,2.7177,1.5214,2.953,5.0,2.353749629595299e-08,0.8045,1.1768748147976495e-07,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),secondary,unmet_demand,53,8.2956,47.572,-2.7737,22.202,488.5,0.7434055847860557,0.1744,0.872139379184103,False
+Lead-Time DDQN (8D) vs Rule-Based ROP,secondary,unmet_demand,53,33.1069,66.2478,17.2137,52.0505,23.0,1.28731969006728e-07,0.4997,3.86195907020184e-07,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",secondary,unmet_demand,53,7.0755,52.2178,-6.5096,21.0693,448.5,0.4360696895920515,0.1355,0.872139379184103,False
+DDQN Baseline (4D) vs Rule-Based ROP,secondary,unmet_demand,53,24.8113,34.353,15.9495,34.3962,4.0,4.580821539573345e-09,0.7222,2.7484929237440072e-08,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,secondary,unmet_demand,53,31.1509,62.9428,16.3766,49.4157,12.0,5.821082144916573e-08,0.4949,2.3284328579666293e-07,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),secondary,unmet_demand,53,33.3396,64.6821,17.9308,52.3964,0.0,1.6447686058986857e-08,0.5154,8.223843029493429e-08,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),secondary,inventory_turnover,53,9.6093,21.3516,4.6247,15.8028,9.0,3.9884715447064925e-10,0.45,1.994235772353246e-09,True
+Lead-Time DDQN (8D) vs Rule-Based ROP,secondary,inventory_turnover,53,10.277,27.7915,3.8632,18.6538,256.0,0.0006612215517946563,0.3698,0.0013236578384638932,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",secondary,inventory_turnover,53,9.0978,30.6753,1.9767,18.0902,513.0,0.4417503237816971,0.2966,0.4417503237816971,False
+DDQN Baseline (4D) vs Rule-Based ROP,secondary,inventory_turnover,53,0.6677,10.0646,-1.1436,3.7681,310.0,0.0003309144596159733,0.0663,0.0013236578384638932,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,secondary,inventory_turnover,53,8.9276,24.1879,3.2355,16.0807,244.0,0.0004183144716904728,0.3691,0.0013236578384638932,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),secondary,inventory_turnover,53,11.1499,23.9825,5.4888,18.362,0.0,2.386484752546066e-10,0.4649,1.4318908515276396e-09,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),secondary,avg_inventory,53,-33.626,20.4227,-39.0593,-28.2808,5.0,3.1769251182286963e-10,-1.6465,1.5884625591143482e-09,True
+Lead-Time DDQN (8D) vs Rule-Based ROP,secondary,avg_inventory,53,-11.7335,19.3084,-16.9843,-6.6485,211.0,0.00011031007942169904,-0.6077,0.00031729089227930466,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",secondary,avg_inventory,53,-4.2202,17.5786,-9.1762,0.2089,556.0,0.7427516762769237,-0.2401,0.7427516762769237,False
+DDQN Baseline (4D) vs Rule-Based ROP,secondary,avg_inventory,53,21.8925,25.6674,15.1859,28.7256,188.0,3.0144419302778664e-06,0.8529,1.2057767721111465e-05,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,secondary,avg_inventory,53,-8.1997,13.6202,-11.918,-4.5807,210.0,0.00010576363075976823,-0.602,0.00031729089227930466,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),secondary,avg_inventory,53,-95.3417,40.806,-105.7451,-83.9944,0.0,2.386484752546066e-10,-2.3365,1.4318908515276396e-09,True
+Lead-Time DDQN (8D) vs DDQN Baseline (4D),secondary,monthly_holding_cost,53,-504.3905,306.3399,-586.3647,-423.8484,5.0,3.176294670092295e-10,-1.6465,1.5881473350461473e-09,True
+Lead-Time DDQN (8D) vs Rule-Based ROP,secondary,monthly_holding_cost,53,-176.0033,289.6264,-255.6552,-100.7846,211.0,0.00011031007942169904,-0.6077,0.00031729089227930466,True
+"Lead-Time DDQN (8D) vs (s, S) Policy",secondary,monthly_holding_cost,53,-63.3034,263.6793,-136.6625,3.1439,556.0,0.7427516762769237,-0.2401,0.7427516762769237,False
+DDQN Baseline (4D) vs Rule-Based ROP,secondary,monthly_holding_cost,53,328.3872,385.0112,225.9716,429.3084,188.0,3.0144419302778664e-06,0.8529,1.2057767721111465e-05,True
+Lead-Time DDQN (8D) vs ROP_Matched_Action,secondary,monthly_holding_cost,53,-122.9949,204.3026,-179.207,-69.346,210.0,0.00010576363075976823,-0.602,0.00031729089227930466,True
+Lead-Time DDQN (8D) vs DDQN 4D Ablation (LT-Trained),secondary,monthly_holding_cost,53,-1430.1258,612.0895,-1584.5039,-1260.9026,0.0,2.386484752546066e-10,-2.3365,1.4318908515276396e-09,True

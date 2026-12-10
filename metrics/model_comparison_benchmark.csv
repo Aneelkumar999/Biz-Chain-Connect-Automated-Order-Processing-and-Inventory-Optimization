@@ -1,0 +1,7 @@
+Model,RMSE,MAE,wMAPE (%),R2 Score,Accuracy (within 10%),Training Time (s)
+Moving Average (7d),2.47,1.36,28.68,0.874,17.2%,0.0
+ARIMA (Per-SKU),2.38,1.37,28.85,0.8826,13.0%,13.76
+Ridge Regression,2.24,1.25,26.32,0.896,14.9%,0.03
+LSTM (Scaled),3.16,1.59,33.42,0.7938,13.1%,15.31
+Random Forest,2.41,1.32,27.78,0.8793,15.9%,6.42
+Hybrid Ridge-XGBoost Ensemble,2.29,1.25,26.34,0.8917,15.6%,8.71

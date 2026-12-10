@@ -1,0 +1,10 @@
+MAE: 1.25
+RMSE: 2.29
+wMAPE: 26.34%
+Forecast Accuracy: 73.66%
+Within 10% Acc: 15.62%
+Test R2: 0.8917
+Raw 80% PI Coverage: 71.9%
+CQR 80% PI Coverage: 79.8%
+CQR 95% PI Coverage: 95.2%
+CQR 98% PI Coverage: 98.3%

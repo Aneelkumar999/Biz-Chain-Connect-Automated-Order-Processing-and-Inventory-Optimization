@@ -1,0 +1,6 @@
+model,train_time_s,mae,rmse,r2,wmape,wmape_derived_accuracy,residual_mean,residual_std,residual_median
+Moving Average (7d),0.0,1.3607,2.4663,0.874,28.68,71.32,0.0799,2.465,0.0
+Ridge Regression (alpha=0.1),0.042,1.2175,2.152,0.9041,25.66,74.34,-0.0379,2.1517,-0.1628
+Random Forest (200 trees),4.548,1.3235,2.4621,0.8744,27.9,72.1,0.273,2.4469,-0.0169
+"XGBoost Ensemble (reg:squarederror, log1p)",20.346,1.3353,2.5391,0.8664,28.15,71.85,0.4305,2.5023,0.0573
+"XGBoost Ensemble (reg:tweedie, p=1.2)",19.347,1.3552,2.5751,0.8626,28.56,71.44,0.3818,2.5466,0.0104
